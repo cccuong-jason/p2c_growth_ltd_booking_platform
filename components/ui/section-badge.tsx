@@ -9,21 +9,24 @@ interface SectionBadgeProps {
 }
 
 export function SectionBadge({ icon: Icon, children, className, size = "default" }: SectionBadgeProps) {
-  const isSmall = size === "sm";
+  const sizeClass = {
+    sm: "min-h-9 px-4 py-1.5 mb-5 text-[11px]",
+    default: "min-h-11 px-5 py-2 mb-4 text-[11px]",
+    lg: "min-h-12 px-6 py-2.5 mb-5 text-xs",
+  }[size];
+
   return (
     <div className={cn(
-      "inline-flex items-center gap-2 rounded-full bg-ocean/5 border border-ocean/10 text-ocean",
-      isSmall ? "px-4 py-1.5 mb-6" : "px-6 py-2.5 mb-4",
+      "inline-flex items-center justify-center gap-2 rounded-full border border-ocean/10 bg-ocean/5 text-ocean shadow-sm backdrop-blur-sm",
+      sizeClass,
       className
     )}>
-      {Icon && <Icon className={cn(isSmall ? "h-4 w-4" : "h-5 w-5", "text-current")} aria-hidden="true" />}
+      {Icon && <Icon className={cn(size === "sm" ? "h-4 w-4" : "h-5 w-5", "shrink-0 text-current")} aria-hidden="true" />}
       <span className={cn(
-        "font-bold text-current uppercase tracking-[0.2em]",
-        isSmall ? "text-[11px]" : "text-xs md:text-sm"
+        "font-black text-current uppercase tracking-[0.2em]"
       )}>
         {children}
       </span>
     </div>
   );
 }
-

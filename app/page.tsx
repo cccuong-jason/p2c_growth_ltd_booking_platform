@@ -65,24 +65,21 @@ const HERO_GLOBE_CONFIG: COBEOptions = {
   dark: 0.05,
   diffuse: 3.5,
   mapSamples: 22000,
-  mapBrightness: 3.5,
+  mapBrightness: 1.8,
   mapBaseBrightness: 0,
   scale: 1.2,
   offset: [0, 0],
   baseColor: [0.92, 0.96, 1],
   markerColor: [16 / 255, 185 / 255, 129 / 255],
   glowColor: [1, 1, 1],
-  markers: [
-    { location: [51.5072, -0.1276], size: 0.13 },
-    { location: [53.4808, -2.2426], size: 0.09 },
-    { location: [52.4862, -1.8904], size: 0.085 },
-    { location: [21.0285, 105.8542], size: 0.095 },
-    { location: [10.8231, 106.6297], size: 0.105 },
-    { location: [39.9042, 116.4074], size: 0.092 },
-    { location: [31.2304, 121.4737], size: 0.092 },
-    { location: [22.3193, 114.1694], size: 0.082 },
-  ],
+  markers: [],
 };
+
+const HERO_GLOBE_LABELS = [
+  { location: [51.5072, -0.1276] as [number, number], flag: "🇬🇧", label: "UK" },
+  { location: [21.0285, 105.8542] as [number, number], flag: "🇻🇳", label: "VN" },
+  { location: [22.3193, 114.1694] as [number, number], flag: "🇭🇰", label: "HK" },
+];
 
 
 function HealthImageSlider() {
@@ -298,16 +295,18 @@ export default function HomePage() {
     <main className="relative bg-white overflow-hidden selection:bg-blue-100 selection:text-blue-900 font-sans">
 
       {/* --- HERO SECTION WITH GLOBE --- */}
-      <section className="relative min-h-[95vh] flex flex-col items-center justify-center pt-32 pb-20 md:pt-48 md:pb-40 bg-white overflow-hidden">
-        <div className="pointer-events-none absolute left-1/2 top-[47%] z-0 w-[760px] max-w-[132vw] -translate-x-1/2 -translate-y-1/2 opacity-95 md:w-[980px]">
-          <Globe config={HERO_GLOBE_CONFIG} className="mx-auto" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_33%,rgba(247,251,255,0.40)_0%,rgba(247,251,255,0.25)_30%,rgba(247,251,255,0.05)_56%),radial-gradient(circle_at_50%_74%,rgba(247,251,255,0.05)_20%,rgba(247,251,255,0.60)_68%)]" />
+      <section className="relative flex min-h-[100svh] md:min-h-[95vh] flex-col items-center justify-start bg-white px-4 pb-0 pt-6 md:justify-center md:px-0 md:pt-48 md:pb-40 overflow-hidden">
+        {/* Desktop fixed globe stage */}
+        <div className="pointer-events-none absolute inset-x-0 top-10 z-0 hidden h-[430px] overflow-visible md:block md:top-0 md:h-full">
+          <div className="absolute left-1/2 top-1/2 w-[390px] max-w-[calc(100vw-18px)] -translate-x-1/2 -translate-y-1/2 opacity-55 md:top-[55%] md:w-[980px] md:max-w-[132vw] md:opacity-70">
+            <Globe config={HERO_GLOBE_CONFIG} className="mx-auto" />
+          </div>
         </div>
 
         {/* Hero Content */}
-        <div className="flex flex-col items-center text-center relative z-20 px-4 sm:px-6 max-w-7xl mx-auto mb-32">
+        <div className="relative z-20 mx-auto flex max-w-7xl flex-col items-center px-0 text-center md:mb-32 md:px-6">
           <SpringReveal>
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 backdrop-blur-xl px-4 py-1.5 text-[11px] font-bold text-slate-700 mb-8 uppercase tracking-[0.2em] shadow-premium">
+            <div className="hidden max-w-full items-center gap-2 rounded-full border border-slate-200 bg-white/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-700 shadow-premium backdrop-blur-xl sm:px-4 md:mb-8 md:inline-flex md:text-[11px] md:tracking-[0.2em]">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-ocean opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-ocean"></span>
@@ -315,39 +314,72 @@ export default function HomePage() {
               {home.eyebrow}
             </div>
           </SpringReveal>
+
+          {/* Mobile globe stage */}
+          <div className="relative z-0 aspect-square w-[min(92vw,354px)] md:hidden">
+            <div className="absolute left-1/2 top-3 z-20 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white/88 px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-slate-700 shadow-premium backdrop-blur-xl">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-ocean opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-ocean"></span>
+              </span>
+              {home.eyebrow}
+            </div>
+            <Globe config={HERO_GLOBE_CONFIG} markerLabels={HERO_GLOBE_LABELS} className="mx-auto opacity-65" />
+          </div>
  
-          <div className="max-w-5xl mx-auto min-h-[140px] flex items-center justify-center">
-             <TypingAnimation
-                className="text-5xl md:text-[5.5rem] font-extrabold text-gradient tracking-tight leading-[1.1] justify-center display-heading"
-                duration={50}
-             >
-                {home.heroTitle}
-             </TypingAnimation>
+          <div className="relative mx-auto mt-2 flex w-full max-w-[22rem] flex-col items-center text-center sm:max-w-[24rem] md:mt-0 md:max-w-5xl">
+            <TypingAnimation
+              as="h1"
+              className="block w-full whitespace-normal text-[clamp(1.9rem,9.8vw,2.8rem)] font-extrabold leading-[1.06] tracking-tight text-gradient display-heading md:text-[5.5rem]"
+              duration={50}
+            >
+              {home.heroTitle}
+            </TypingAnimation>
           </div>
  
           <Reveal delay={0.6}>
-            <p className="mt-10 max-w-2xl text-lg font-semibold leading-relaxed text-slate-600 md:text-xl">
+            <p className="mt-4 max-w-[21rem] text-sm font-semibold leading-6 text-slate-600 sm:max-w-2xl md:mt-10 md:text-xl md:leading-relaxed">
               {home.subtitle}
             </p>
           </Reveal>
- 
+        </div>
+
+        {/* Hero Actions */}
+        <div className="relative z-20 mx-auto mt-6 flex w-full max-w-[22rem] flex-col items-center pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:mt-0 md:max-w-none md:pb-0">
           <Reveal delay={0.8}>
-            <div className="mt-12 flex flex-col sm:flex-row items-center gap-6">
-              <Magnetic>
-                <Link href="/services" className="inline-flex h-16 items-center justify-center gap-3 rounded-full bg-ocean px-12 text-base font-extrabold text-white shadow-lg shadow-blue-500/25 transition-all hover:scale-105 hover:bg-blue-600 active:scale-95">
-                  {home.primaryCta}
-                  <ArrowRight className="h-5 w-5" />
-                </Link>
-              </Magnetic>
-            </div>
+            <Magnetic>
+              <Link href="/services" className="inline-flex h-12 w-full min-w-[17.5rem] items-center justify-center gap-2.5 rounded-full bg-ocean px-6 text-sm font-extrabold text-white shadow-lg shadow-blue-500/25 transition-all hover:scale-105 hover:bg-blue-600 active:scale-95 sm:w-auto md:h-16 md:px-12">
+                {home.primaryCta}
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+            </Magnetic>
           </Reveal>
 
+          {/* Mobile feature shortcuts */}
+          <Reveal delay={0.72}>
+            <div className="mt-3 flex w-full items-center justify-center gap-2 overflow-x-auto pb-1 no-scrollbar md:hidden">
+              {[
+                { href: "/services/website-development", label: "Website", icon: Monitor },
+                { href: "/services/booking-automation", label: "Booking", icon: Workflow },
+                { href: "/contact", label: "CRM", icon: LayoutDashboard },
+              ].map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="inline-flex h-10 min-w-[5.5rem] items-center justify-center gap-1.5 rounded-full border border-blue-100 bg-white/90 px-3 text-[10px] font-black text-slate-700 shadow-sm backdrop-blur transition active:scale-[0.98]"
+                >
+                  <item.icon className="h-3.5 w-3.5 text-ocean" />
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </Reveal>
         </div>
-        <ProgressiveBlur className="bottom-0 z-30 h-28" />
+         <ProgressiveBlur className="bottom-0 z-30 hidden h-28 md:block" />
       </section>
 
       {/* --- SERVICES CAROUSEL --- */}
-      <section className="bg-[#f0f7ff] px-4 py-24 sm:px-6 md:py-32 overflow-hidden relative border-y border-blue-100/50">
+      <section className="bg-[#f0f7ff] px-4 py-16 sm:px-6 md:py-32 overflow-hidden relative border-y border-blue-100/50">
         <div className="mx-auto max-w-7xl">
           <div className="mb-6 flex items-center justify-between">
             <Reveal>
@@ -591,64 +623,68 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Mobile Layout (Touch friendly scroll list, hidden on desktop) */}
-          <div className="block md:hidden relative">
-            <div className="flex gap-5 overflow-x-auto pb-6 snap-x snap-mandatory scroll-smooth no-scrollbar px-4">
-              {HOME_SERVICE_BOXES.map((service) => {
-                const isP2CHealth = service.title === "P2C Health";
-                const Icon = service.icon;
-                return (
-                  <article
-                    key={service.title}
-                    className="snap-start flex-none w-[290px] h-[450px] rounded-[2rem] border border-slate-200 bg-white p-6 relative overflow-hidden flex flex-col justify-between shadow-premium transition-all duration-500"
-                  >
-                    <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
-                    <div className="relative z-10">
-                      <span className="rounded-md bg-blue-50 px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-ocean">
-                        {service.eyebrow}
-                      </span>
-                      <h3 className="mt-4 text-xl font-extrabold tracking-tight text-ink">{service.title}</h3>
-                      <p className="mt-2 text-xs font-semibold leading-relaxed text-slate-500 line-clamp-3">{service.body}</p>
-                    </div>
+          {/* Mobile service carousel */}
+          <div className="block md:hidden">
+            {/* Mobile featured P2C Health */}
+            <Link
+              href="/services/physiotherapy/booking"
+              className="group mb-4 flex min-h-[388px] flex-col overflow-hidden rounded-[2rem] border border-blue-100 bg-white shadow-xl shadow-blue-900/12 transition active:scale-[0.98]"
+            >
+              <div className="relative h-[220px] overflow-hidden bg-slate-100">
+                <HealthImageSlider />
+                <div className="absolute left-4 top-4 rounded-full bg-white/92 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-ocean shadow-sm backdrop-blur">
+                  Featured
+                </div>
+              </div>
+              <div className="flex flex-1 flex-col justify-between bg-ocean p-5 text-white">
+                <div>
+                  <span className="rounded-full bg-white/14 px-3 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-blue-50">
+                    {HOME_SERVICE_BOXES[0].eyebrow}
+                  </span>
+                  <h3 className="mt-3 text-[26px] font-extrabold leading-tight tracking-tight">
+                    {HOME_SERVICE_BOXES[0].title}
+                  </h3>
+                  <p className="mt-2 text-sm font-semibold leading-6 text-blue-50/85">
+                    {HOME_SERVICE_BOXES[0].body}
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex h-10 w-max items-center gap-1.5 rounded-full bg-white px-4 text-[12px] font-black text-ocean shadow-sm">
+                  Book expert <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+            </Link>
 
-                    <div className="relative w-full h-32 my-3 rounded-xl overflow-hidden border border-slate-100 shadow-sm z-10">
+            <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 no-scrollbar">
+              {HOME_SERVICE_BOXES.slice(1).map((service) => {
+                return (
+                  <Link
+                    key={service.title}
+                    href={service.href}
+                    className="group flex min-h-[356px] w-[82vw] max-w-[21rem] shrink-0 snap-start flex-col overflow-hidden rounded-[1.85rem] border border-blue-100 bg-white shadow-lg shadow-blue-900/10 transition active:scale-[0.98]"
+                  >
+                    <div className="relative h-[196px] overflow-hidden bg-slate-100">
                       <div
-                        className="absolute inset-0 bg-cover bg-center"
+                        className="absolute inset-0 bg-cover bg-center transition duration-500 group-active:scale-105"
                         style={{ backgroundImage: `url(${service.image})` }}
                       />
                     </div>
-
-                    <div className="relative z-10 mt-auto flex flex-col gap-2 w-full">
-                      {isP2CHealth ? (
-                        <div className="flex gap-2 w-full">
-                          <Link
-                            href="/services/physiotherapy/booking"
-                            className="flex-grow inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-ocean px-3 text-xs font-black text-white shadow-lg shadow-blue-500/20"
-                          >
-                            Book expert
-                          </Link>
-                          <Link
-                            href="/services/physiotherapy"
-                            className="flex-grow inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 px-3 text-xs font-bold text-slate-600 shadow-sm"
-                          >
-                            Learn more
-                          </Link>
-                        </div>
-                      ) : (
-                        <div className="flex justify-between items-center w-full">
-                          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 border border-slate-200 text-ocean shadow-sm">
-                            <Icon className="h-5 w-5" />
-                          </div>
-                          <Link
-                            href={service.href}
-                            className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-white border border-slate-200 px-5 text-xs font-bold text-slate-600 shadow-sm"
-                          >
-                            {service.title === "Tailored Solutions" ? "Contact Us" : "View More"} <ArrowRight className="h-3 w-3" />
-                          </Link>
-                        </div>
-                      )}
+                    <div className="flex flex-1 flex-col justify-between bg-ocean p-5 text-white">
+                      <div>
+                        <span className="rounded-full bg-white/14 px-3 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-blue-50">
+                          {service.eyebrow}
+                        </span>
+                        <h3 className="mt-3 text-[22px] font-extrabold leading-tight tracking-tight">
+                          {service.title}
+                        </h3>
+                        <p className="mt-2 line-clamp-2 text-sm font-semibold leading-6 text-blue-50/85">
+                          {service.body}
+                        </p>
+                      </div>
+                      <span className="mt-4 inline-flex h-10 w-max items-center gap-1.5 rounded-full bg-white px-4 text-[12px] font-black text-ocean shadow-sm">
+                        {service.title === "Tailored Solutions" ? "Contact" : "View"} <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
                     </div>
-                  </article>
+                  </Link>
                 );
               })}
             </div>
@@ -657,7 +693,7 @@ export default function HomePage() {
       </section>
 
       {/* --- WHAT WE BUILD (Simplified Grid) --- */}
-      <section className="bg-white text-ink py-24 md:py-32 relative overflow-hidden border-b border-slate-100">
+      <section className="bg-white text-ink py-16 md:py-32 relative overflow-hidden border-b border-slate-100">
         <div className="px-4 sm:px-6 max-w-7xl mx-auto">
           <div className="text-center mb-10 md:mb-12">
             <Reveal>
@@ -665,10 +701,95 @@ export default function HomePage() {
             </Reveal>
           </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        {/* Mobile system snapshot */}
+        <div className="md:hidden">
+          <div className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-5 shadow-premium">
+            <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
+            <div className="relative z-10 flex items-start justify-between gap-4">
+              <div>
+                <span className="rounded-md bg-blue-50 px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-ocean">
+                  {getDictionary(locale).servicesPage.webDevCard.title}
+                </span>
+                <h3 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-ink">
+                  {home.extras.webDevTitle}
+                </h3>
+              </div>
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-slate-100 bg-slate-900 shadow-lg">
+                <div className="absolute inset-x-0 top-0 flex h-5 items-center gap-1 bg-slate-950/90 px-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                </div>
+                <img
+                  src="/assets/homepage/what-we-build/website-development.webp"
+                  alt=""
+                  aria-hidden
+                  className="h-full w-full object-cover pt-5"
+                />
+              </div>
+            </div>
+            <p className="relative z-10 mt-3 text-sm font-semibold leading-6 text-slate-500">
+              {home.extras.webDevBody}
+            </p>
+            <Link
+              href="/services/website-development"
+              className="relative z-10 mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ocean px-5 text-sm font-black text-white shadow-lg shadow-blue-500/20"
+            >
+              {home.extras.webDevBtn} <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            {[
+              {
+                eyebrow: locale === "en" ? "Workflow" : locale === "vi" ? "Quy trình" : "工作流",
+                title: home.extras.workflowHubTitle,
+                href: "/services/booking-automation",
+                icon: Workflow,
+              },
+              {
+                eyebrow: locale === "en" ? "Updates" : locale === "vi" ? "Cập nhật" : "即時更新",
+                title: home.extras.instantUpdatesTitle,
+                href: "/coming-soon",
+                icon: Bell,
+              },
+              {
+                eyebrow: home.extras.integrationsEyebrow,
+                title: home.extras.integrationsTitle,
+                href: "/coming-soon",
+                icon: Puzzle,
+              },
+              {
+                eyebrow: locale === "en" ? "Partners" : locale === "vi" ? "Đối tác" : "合作夥伴",
+                title: home.extras.sharePartnersTitle,
+                href: "/coming-soon",
+                icon: UserCheck,
+              },
+            ].map((item) => (
+              <Link
+                key={item.title}
+                href={item.href}
+                className="relative min-h-[132px] overflow-hidden rounded-2xl border border-slate-200 bg-porcelain p-4 shadow-sm active:scale-[0.98]"
+              >
+                <div className="absolute right-0 top-0 h-24 w-24 rounded-full bg-ocean/5 blur-2xl" />
+                <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-ocean shadow-sm">
+                  <item.icon className="h-4 w-4" />
+                </span>
+                <span className="relative z-10 mt-3 block text-[9px] font-black uppercase tracking-widest text-ocean">
+                  {item.eyebrow}
+                </span>
+                <span className="relative z-10 mt-1 block text-sm font-extrabold leading-snug text-ink">
+                  {item.title}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="hidden md:grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left Card: Website Development */}
           <Reveal className="lg:col-span-7 flex">
-            <article className="group relative w-full rounded-[2.5rem] border border-slate-200/80 bg-white p-8 md:p-10 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col justify-between">
+            <article className="group relative w-full rounded-[1.75rem] md:rounded-[2.5rem] border border-slate-200/80 bg-white p-5 sm:p-6 md:p-10 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col justify-between">
               <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
               <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center h-full">
                 <div className="md:col-span-7 flex flex-col justify-between h-full">
@@ -679,13 +800,13 @@ export default function HomePage() {
                     <h3 className="text-2xl md:text-3xl font-extrabold text-ink tracking-tight leading-tight mb-4">
                       {home.extras.webDevTitle}
                     </h3>
-                    <p className="text-slate-500 text-sm leading-relaxed mb-8">
+                    <p className="text-slate-500 text-sm leading-6 md:leading-relaxed mb-6 md:mb-8">
                       {home.extras.webDevBody}
                     </p>
                   </div>
                   <Link
                     href="/services/website-development"
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-ocean px-6 text-sm font-black text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105 hover:bg-blue-600 active:scale-95 w-max mt-auto"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ocean px-6 text-sm font-black text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105 hover:bg-blue-600 active:scale-95 sm:w-max mt-auto"
                   >
                     {home.extras.webDevBtn} <ArrowRight className="h-4 w-4" />
                   </Link>
@@ -693,7 +814,7 @@ export default function HomePage() {
 
                 {/* Mockup Graphic */}
                 <div className="md:col-span-5 flex justify-center md:justify-end h-full items-center">
-                  <div className="relative w-full max-w-[210px] aspect-[4/5] bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl flex flex-col transition-transform duration-500 group-hover:scale-105 overflow-hidden">
+                  <div className="relative w-full max-w-[180px] md:max-w-[210px] aspect-[4/5] bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl flex flex-col transition-transform duration-500 group-hover:scale-105 overflow-hidden">
                     {/* Browser Header Mockup */}
                     <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-slate-800 bg-slate-950/80">
                       <span className="h-1.5 w-1.5 rounded-full bg-rose-500/80" />
@@ -721,7 +842,7 @@ export default function HomePage() {
           <div className="lg:col-span-5 flex flex-col gap-6 w-full">
             {/* Card 1: Booking Workflow Hub */}
             <Reveal delay={0.05} className="flex-1 flex">
-              <article className="group relative w-full rounded-3xl border border-slate-200/80 bg-white p-6 md:p-8 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col justify-between">
+              <article className="group relative w-full rounded-[1.75rem] md:rounded-3xl border border-slate-200/80 bg-white p-5 md:p-8 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col justify-between">
                 <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
                 <div className="relative z-10 flex-grow">
                   <span className="rounded-md bg-blue-50 text-[9px] font-black uppercase tracking-widest text-ocean px-2 py-0.5 inline-block mb-3">
@@ -747,7 +868,7 @@ export default function HomePage() {
 
             {/* Card 2: Share with partners */}
             <Reveal delay={0.1} className="flex-1 flex">
-              <article className="group relative w-full rounded-3xl border border-slate-200/80 bg-white p-6 md:p-8 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col justify-between">
+              <article className="group relative w-full rounded-[1.75rem] md:rounded-3xl border border-slate-200/80 bg-white p-5 md:p-8 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col justify-between">
                 <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
                 <div className="relative z-10 flex-grow">
                   <span className="rounded-md bg-blue-50 text-[9px] font-black uppercase tracking-widest text-ocean px-2 py-0.5 inline-block mb-3">
@@ -773,7 +894,7 @@ export default function HomePage() {
 
             {/* Card 3: Instant updates */}
             <Reveal delay={0.15} className="flex-1 flex">
-              <article className="group relative w-full rounded-3xl border border-slate-200/80 bg-white p-6 md:p-8 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col justify-between">
+              <article className="group relative w-full rounded-[1.75rem] md:rounded-3xl border border-slate-200/80 bg-white p-5 md:p-8 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col justify-between">
                 <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
                 <div className="relative z-10 flex-grow">
                   <span className="rounded-md bg-blue-50 text-[9px] font-black uppercase tracking-widest text-ocean px-2 py-0.5 inline-block mb-3">
@@ -800,7 +921,7 @@ export default function HomePage() {
 
           {/* Bottom Card: Integrations */}
           <Reveal delay={0.2} className="lg:col-span-12">
-            <article className="group relative w-full rounded-[2.5rem] border border-slate-200/80 bg-white p-8 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
+            <article className="group relative w-full rounded-[1.75rem] md:rounded-[2.5rem] border border-slate-200/80 bg-white p-5 md:p-8 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
               <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
               <div className="relative z-10 flex-grow">
                 <span className="rounded-md bg-blue-50 text-[9px] font-black uppercase tracking-widest text-ocean px-2.5 py-1 inline-block mb-4 w-max">
@@ -821,7 +942,7 @@ export default function HomePage() {
               </div>
 
               {/* Logo container */}
-              <div className="relative z-10 flex flex-wrap gap-4 items-center justify-center">
+              <div className="relative z-10 flex w-full flex-wrap gap-4 items-center justify-center md:w-auto">
                 {/* Salesforce */}
                 <div className="bg-white border border-slate-100 shadow-sm rounded-2xl h-14 w-14 flex items-center justify-center transition hover:scale-105" title="Salesforce">
                   <svg viewBox="0 0 24 24" className="h-8 w-8 text-[#00a1e0] fill-current">
@@ -858,7 +979,7 @@ export default function HomePage() {
       </section>
 
       {/* --- DELIVERY PROCESS (Reference Phone Orbit) --- */}
-      <section className="relative overflow-hidden bg-[#f0f7ff] px-4 py-24 text-ink sm:px-6 md:py-32 border-y border-blue-100/50">
+      <section className="relative overflow-hidden bg-[#f0f7ff] px-4 py-16 text-ink sm:px-6 md:py-32 border-y border-blue-100/50">
         <div className="absolute inset-0 tech-grid opacity-70" />
         <div className="absolute left-1/2 top-1/2 h-[720px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ocean/10 blur-[120px]" />
 
@@ -869,7 +990,7 @@ export default function HomePage() {
             </div>
           </Reveal>
 
-          <div className="relative mx-auto mt-16 min-h-[760px] max-w-6xl">
+          <div className="relative mx-auto mt-10 min-h-0 max-w-6xl md:mt-16 md:min-h-[760px]">
             <div className="pointer-events-none absolute left-1/2 top-[52%] hidden h-[760px] w-[760px] -translate-x-1/2 -translate-y-1/2 text-ocean/40 md:block">
               <Ripple mainCircleSize={260} mainCircleOpacity={0.24} numCircles={9} />
             </div>
@@ -880,7 +1001,7 @@ export default function HomePage() {
               <AnimatedBeam path="M286 300 C220 320 190 278 122 242" duration={4.7} reverse />
             </div>
 
-            <div className="absolute left-1/2 top-8 z-20 w-[330px] -translate-x-1/2 sm:w-[380px]">
+            <div className="hidden md:absolute left-1/2 top-8 z-20 w-[330px] -translate-x-1/2 sm:w-[380px]">
               <ParallaxStage>
                 {({ ySlow }) => (
                   <MotionDiv style={{ y: ySlow }}>
@@ -949,7 +1070,7 @@ export default function HomePage() {
               </ParallaxStage>
             </div>
 
-            <div className="grid gap-6 pt-[620px] md:block md:pt-0">
+            <div className="grid grid-cols-2 gap-3 md:block md:pt-0">
               {ANALYTICS_BEAM_NODES.map((item) => (
                 <button
                   key={item.title}
@@ -959,14 +1080,14 @@ export default function HomePage() {
                     setActiveAnalyticsNode(item.id);
                   }}
                   aria-pressed={activeAnalyticsNode === item.id}
-                  className={`group flex items-center gap-4 rounded-2xl border p-5 text-left shadow-sm backdrop-blur transition hover:-translate-y-1 hover:shadow-premium focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean/40 md:absolute md:w-80 ${item.side === "left" ? "md:flex-row-reverse md:text-right" : "md:flex-row"} ${item.nodeClassName} ${activeAnalyticsNode === item.id ? "border-ocean/25 bg-white shadow-premium" : "border-slate-100 bg-white/95 shadow-md"}`}
+                  className={`group flex min-h-[164px] flex-col justify-between rounded-[1.5rem] border p-4 text-left shadow-sm backdrop-blur transition hover:-translate-y-1 hover:shadow-premium focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean/40 md:absolute md:min-h-0 md:w-80 md:flex-row md:gap-4 md:rounded-2xl md:p-5 ${item.side === "left" ? "md:flex-row-reverse md:text-right" : "md:flex-row"} ${item.nodeClassName} ${activeAnalyticsNode === item.id ? "border-ocean/25 bg-white shadow-premium" : "border-slate-100 bg-white/95 shadow-md"}`}
                 >
-                  <span className={`order-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition md:order-none ${activeAnalyticsNode === item.id ? "bg-ocean text-white" : "bg-ocean/10 text-ocean group-hover:bg-ocean group-hover:text-white"}`}>
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition md:h-12 md:w-12 ${activeAnalyticsNode === item.id ? "bg-ocean text-white" : "bg-ocean/10 text-ocean group-hover:bg-ocean group-hover:text-white"}`}>
                     <item.icon className="h-6 w-6" />
                   </span>
                   <span className="block">
-                    <span className="block text-xl font-bold text-ink">{item.title}</span>
-                    <span className="mt-2 block text-sm font-semibold leading-6 text-slate-700">{item.body}</span>
+                    <span className="block text-base font-bold leading-tight text-ink md:text-xl">{item.title}</span>
+                    <span className="mt-2 block text-xs font-semibold leading-5 text-slate-700 md:text-sm md:leading-6">{item.body}</span>
                   </span>
                 </button>
               ))}
@@ -976,7 +1097,7 @@ export default function HomePage() {
       </section>
 
       {/* --- PURPOSE (Detailed Section) --- */}
-      <section className="bg-white border-y border-slate-100 py-24 md:py-32">
+      <section className="bg-white border-y border-slate-100 py-16 md:py-32">
         <div className="px-4 sm:px-6 max-w-7xl mx-auto">
           <div className="text-center mb-10 md:mb-12">
              <Reveal>
@@ -984,14 +1105,14 @@ export default function HomePage() {
              </Reveal>
           </div>
 
-          <div className="bg-porcelain/50 border border-slate-100 rounded-[4rem] p-12 md:p-20 grid lg:grid-cols-[1.2fr_1fr] gap-20 items-center overflow-hidden relative group">
+          <div className="bg-porcelain/50 border border-slate-100 rounded-[2rem] md:rounded-[4rem] p-5 sm:p-8 md:p-20 grid lg:grid-cols-[1.2fr_1fr] gap-10 md:gap-20 items-center overflow-hidden relative group">
            <BorderBeam colorFrom="var(--ocean)" colorTo="var(--mint)" duration={8} borderWidth={2} />
            <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
 
            <Reveal className="relative z-10">
-              <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-premium flex flex-col items-center relative overflow-hidden transition-transform duration-500 hover:scale-[1.02]">
+              <div className="bg-white rounded-[1.75rem] md:rounded-[2.5rem] p-5 sm:p-8 md:p-10 border border-slate-100 shadow-premium flex flex-col items-center relative overflow-hidden transition-transform duration-500 hover:scale-[1.02]">
                  <div className="absolute top-0 right-0 w-64 h-64 bg-ocean/5 rounded-full blur-[80px] pointer-events-none" />
-                 <div className="flex justify-between items-center w-full mb-10 relative z-10">
+                 <div className="flex justify-between items-center w-full mb-8 md:mb-10 relative z-10">
                     <p className="text-lg font-bold text-ink">{home.extras.operatingLoop}</p>
                     <div className="h-8 w-28 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-400">{home.extras.serviceStack}</div>
                  </div>
@@ -1008,7 +1129,7 @@ export default function HomePage() {
                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{home.extras.coreWorkflow}</p>
                     </div>
                  </div>
-                 <div className="grid grid-cols-2 gap-10 mt-10 w-full relative z-10">
+                 <div className="grid grid-cols-2 gap-5 md:gap-10 mt-8 md:mt-10 w-full relative z-10">
                     <div className="flex items-center gap-3">
                        <div className="h-3 w-3 rounded-full bg-ocean animate-pulse" />
                        <div>
@@ -1024,7 +1145,7 @@ export default function HomePage() {
                        </div>
                     </div>
                  </div>
-                 <div className="mt-12 grid w-full grid-cols-2 gap-3 relative z-10">
+                 <div className="mt-8 md:mt-12 grid w-full grid-cols-2 gap-3 relative z-10">
                     {home.extras.operatingSteps.map((step) => (
                       <div key={step} className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-center text-xs font-black uppercase tracking-widest text-slate-500">
                         {step}
@@ -1039,8 +1160,8 @@ export default function HomePage() {
                  <div className="text-sm font-bold text-ocean uppercase tracking-widest mb-4 flex items-center gap-2">
                     <div className="h-1.5 w-1.5 rounded-full bg-ocean animate-ping" /> {home.extras.purposeEyebrow}
                  </div>
-                 <h3 className="text-4xl font-bold text-ink tracking-tight">{home.extras.purposeTitle}</h3>
-                 <p className="mt-6 text-slate-500 text-lg leading-relaxed font-medium">
+                 <h3 className="text-3xl md:text-4xl font-bold text-ink tracking-tight leading-tight">{home.extras.purposeTitle}</h3>
+                 <p className="mt-5 md:mt-6 text-slate-500 text-base md:text-lg leading-7 md:leading-relaxed font-medium">
                     {home.extras.purposeBody}
                  </p>
                  <div className="mt-10 space-y-4">
@@ -1060,7 +1181,7 @@ export default function HomePage() {
       </section>
 
       {/* --- WHY TEAMS CHOOSE P2C GROWTH --- */}
-      <section className="py-24 md:py-32 overflow-hidden bg-[#f0f7ff] relative border-y border-blue-100/50">
+      <section className="py-16 md:py-32 overflow-hidden bg-[#f0f7ff] relative border-y border-blue-100/50">
         <div className="text-center mb-10 px-4 sm:px-6 max-w-7xl mx-auto relative z-20">
            <Reveal>
               <SectionBadge icon={MessageSquareQuote} size="lg">{home.extras.whyTeamsChoose}</SectionBadge>
@@ -1086,7 +1207,7 @@ export default function HomePage() {
             },
           ].map((item, index) => (
             <Reveal key={item.title} delay={index * 0.1}>
-              <article className="group relative h-full overflow-hidden rounded-[2rem] border border-slate-100 bg-porcelain p-8 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-premium">
+              <article className="group relative h-full overflow-hidden rounded-[1.75rem] md:rounded-[2rem] border border-slate-100 bg-porcelain p-6 md:p-8 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-premium">
                 <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-ocean/5 blur-3xl transition-colors group-hover:bg-ocean/10" />
                 <div className="relative z-10 mb-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-ocean shadow-sm">
                   <item.icon className="h-6 w-6" />
@@ -1100,11 +1221,11 @@ export default function HomePage() {
       </section>
 
       {/* --- FINAL CTA --- */}
-      <section className="px-4 sm:px-6 pb-24 md:pb-32 max-w-7xl mx-auto">
+      <section className="px-4 sm:px-6 pb-16 md:pb-32 max-w-7xl mx-auto">
         <ParallaxStage>
           {({ scale, ySlow, yFast, rotate, opacity }) => (
             <MotionDiv style={{ scale }} className="origin-center">
-              <div className="relative overflow-hidden rounded-[4rem] bg-[#f0f7ff] border border-blue-100 p-8 text-center shadow-premium md:p-12 lg:p-14">
+              <div className="relative overflow-hidden rounded-[2rem] md:rounded-[4rem] bg-[#f0f7ff] border border-blue-100 p-6 text-center shadow-premium md:p-12 lg:p-14">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_22%_18%,rgba(255,255,255,0.6),transparent_40%),radial-gradient(circle_at_80%_30%,rgba(59,130,246,0.08),transparent_40%)]" />
                 <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
 
@@ -1143,7 +1264,7 @@ export default function HomePage() {
                     </p>
                     <div className="mt-10 flex flex-col gap-4 sm:flex-row justify-center">
                       <Magnetic>
-                        <Link href="/contact" className="inline-flex h-16 items-center justify-center gap-3 rounded-full bg-ocean px-12 text-base font-extrabold text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105 hover:bg-blue-650 active:scale-95">
+                        <Link href="/contact" className="inline-flex h-14 w-full items-center justify-center gap-3 rounded-full bg-ocean px-8 text-base font-extrabold text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105 hover:bg-blue-650 active:scale-95 sm:w-auto md:h-16 md:px-12">
                           {home.extras.ctaBtn}
                           <ArrowRight className="h-5 w-5" />
                         </Link>
@@ -1186,7 +1307,7 @@ export default function HomePage() {
       </section>
 
       {/* --- FAQ SECTION --- */}
-      <section className="py-24 md:py-32 bg-[#f0f7ff] border-t border-blue-100/50">
+      <section className="py-16 md:py-32 bg-[#f0f7ff] border-t border-blue-100/50">
         <div className="px-4 sm:px-6 max-w-5xl mx-auto">
           <div className="text-center mb-10">
              <Reveal>

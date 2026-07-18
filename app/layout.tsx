@@ -4,6 +4,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
 import { ConditionalShell } from "@/components/providers/conditional-shell";
 import { LocaleProvider } from "@/components/providers/locale-provider";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
@@ -27,10 +28,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <ConditionalShell>
               {children}
             </ConditionalShell>
+            <Toaster richColors position="top-right" />
           </SmoothScroll>
         </LocaleProvider>
       </body>
     </html>
   );
 }
-

@@ -1,32 +1,59 @@
 "use client";
 
-import { useState } from "react";
-import { Mail, X, Loader2, CheckCircle2, AlertCircle, Send } from "lucide-react";
+import { useState, useTransition } from "react";
+import { Mail, X, Loader2, Send } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { sendCustomEmail } from "@/lib/admin-actions";
-import { cn } from "@/lib/utils";
 
-export function ComposeEmailModal({ email, isOpen, onClose }: { email: string; isOpen: boolean; onClose: () => void }) {
+type ComposeEmailModalProps = {
+  email: string;
+  isOpen: boolean;
+  onClose: () => void;
+  onProgress?: (notice: { label: string; detail: string }) => void;
+};
+
+export function ComposeEmailModal({ email, isOpen, onClose, onProgress }: ComposeEmailModalProps) {
   const [isPending, setIsPending] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [, startTransition] = useTransition();
 
-  async function onSubmit(formData: FormData) {
+  function onSubmit(formData: FormData) {
     setIsPending(true);
-    setMessage(null);
-    
-    const result = await sendCustomEmail(formData);
-    
-    if (result?.error) {
-      setMessage({ type: "error", text: result.error });
-      setIsPending(false);
-    } else if (result?.success) {
-      setMessage({ type: "success", text: "Email sent successfully!" });
-      setTimeout(() => {
-        onClose();
-        setIsPending(false);
-        setMessage(null);
-      }, 1500);
-    }
+    onProgress?.({
+      label: "Sending email",
+      detail: "The email is being sent in the background."
+    });
+    const toastId = toast.loading("Sending email...");
+
+    startTransition(() => {
+      void sendCustomEmail(formData)
+        .then((result) => {
+          if (result?.error) {
+            toast.error(result.error, { id: toastId });
+            onProgress?.({
+              label: "Email failed",
+              detail: result.error
+            });
+            return;
+          }
+
+          toast.success("Email sent successfully.", { id: toastId });
+          onProgress?.({
+            label: "Email sent",
+            detail: "The message delivery request completed."
+          });
+        })
+        .catch(() => {
+          toast.error("Unable to send email.", { id: toastId });
+          onProgress?.({
+            label: "Email failed",
+            detail: "The message could not be sent."
+          });
+        })
+        .finally(() => setIsPending(false));
+    });
+
+    onClose();
   }
 
   if (!isOpen) return null;
@@ -79,15 +106,6 @@ export function ComposeEmailModal({ email, isOpen, onClose }: { email: string; i
               className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-ink focus:outline-none focus:border-ocean focus:ring-4 focus:ring-ocean/10 resize-none"
             />
           </label>
-
-          {message && (
-            <div className={cn("p-4 rounded-xl text-sm font-medium flex items-center gap-3", 
-              message.type === "success" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"
-            )}>
-              {message.type === "success" ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
-              {message.text}
-            </div>
-          )}
 
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="outline" onClick={onClose} className="flex-1 rounded-xl font-bold border-slate-200 text-slate-600 hover:bg-slate-50">

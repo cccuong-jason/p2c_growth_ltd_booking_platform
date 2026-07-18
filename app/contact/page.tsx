@@ -51,9 +51,9 @@ export default function ContactPage() {
     <main className="relative bg-white overflow-hidden selection:bg-blue-100 selection:text-blue-900 font-sans">
       
       {/* Hero Section */}
-      <section className="relative pt-32 pb-10 md:pt-40 md:pb-12 text-center px-4 sm:px-6 max-w-4xl mx-auto z-20">
+      <section className="relative pt-14 pb-10 md:pt-40 md:pb-12 text-center px-4 sm:px-6 max-w-4xl mx-auto z-20">
         <Reveal>
-          <SectionBadge className="bg-white">{t.eyebrow}</SectionBadge>
+          <SectionBadge>{t.eyebrow}</SectionBadge>
           <h1 className="page-heading text-gradient mb-6">
             {t.title}
           </h1>

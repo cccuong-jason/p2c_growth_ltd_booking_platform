@@ -1,4 +1,3 @@
-import { Monitor } from "lucide-react";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { B2BClient } from "@/components/admin/b2b-client";
 
@@ -25,7 +24,7 @@ export default async function WebDevDashboard() {
         </div>
       </header>
 
-      <B2BClient initialProjects={projects} title="Website Development" icon={Monitor} variant="web-dev" />
+      <B2BClient initialProjects={projects} title="Website Development" iconName="monitor" variant="web-dev" />
     </div>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { 
-  Activity, 
   LayoutDashboard, 
   Users, 
   Settings, 
@@ -45,8 +45,8 @@ export function AdminSidebar() {
         isCollapsed ? "justify-center" : "justify-between gap-3"
       )}>
         <div className="flex items-center gap-3 overflow-hidden">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-200">
-            <Activity className="h-5 w-5" />
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white">
+            <Image src="/logo.png" alt="P2C Growth Logo" width={48} height={48} className="h-12 w-12 object-contain" />
           </span>
           {!isCollapsed && (
             <div className="whitespace-nowrap transition-opacity duration-300">

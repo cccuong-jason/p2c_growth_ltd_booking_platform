@@ -34,7 +34,7 @@ export function RequestFunnelPage({
 }) {
   return (
     <main className="relative overflow-hidden bg-white pb-24 font-sans selection:bg-blue-100 selection:text-blue-900 md:pb-32">
-      <section className="relative overflow-hidden bg-porcelain px-4 pb-14 pt-28 sm:px-6 md:pb-16 md:pt-40">
+      <section className="relative overflow-hidden bg-porcelain px-4 pb-10 pt-14 sm:px-6 md:pb-16 md:pt-40">
         <div className="absolute inset-0 tech-grid opacity-40" />
         <div className="absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(circle_at_top_left,rgba(11,78,199,0.12),transparent_42%),radial-gradient(circle_at_top_right,rgba(0,153,204,0.1),transparent_36%)]" />
         <div className="relative mx-auto max-w-6xl">
@@ -47,15 +47,15 @@ export function RequestFunnelPage({
               {content.backLabel}
             </Link>
             <SectionBadge>{content.eyebrow}</SectionBadge>
-            <h1 className="page-heading max-w-4xl text-ink">{content.title}</h1>
-            <p className="mt-6 max-w-3xl text-base font-semibold leading-8 text-slate-600 md:text-lg">
+            <h1 className="page-heading max-w-4xl text-[2.1rem] leading-[1.08] text-ink md:text-[clamp(2.25rem,4vw,3.75rem)]">{content.title}</h1>
+            <p className="mt-5 max-w-3xl text-base font-semibold leading-8 text-slate-600 md:mt-6 md:text-lg">
               {content.subtitle}
             </p>
           </Reveal>
         </div>
       </section>
 
-      <section className="mx-auto -mt-6 max-w-6xl px-4 sm:px-6">
+      <section className="mx-auto -mt-8 max-w-6xl px-4 sm:px-6 md:-mt-6">
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
           <Reveal>
             <BentoCard className="rounded-[2rem] p-7 md:p-10">

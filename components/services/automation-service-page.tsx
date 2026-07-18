@@ -29,7 +29,7 @@ export function AutomationServicePage({ content, primaryHref, secondaryHref, sec
 
   return (
     <main className="relative overflow-hidden bg-white pb-24 font-sans selection:bg-blue-100 selection:text-blue-900 md:pb-32">
-      <section className="relative flex min-h-[520px] items-center justify-center overflow-hidden bg-porcelain px-4 pb-16 pt-28 sm:px-6 md:pt-36">
+      <section className="relative flex items-center justify-center overflow-hidden bg-porcelain px-4 pb-14 pt-14 sm:px-6 md:min-h-[520px] md:pb-16 md:pt-36">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(11,78,199,0.14),transparent_34%),radial-gradient(circle_at_80%_8%,rgba(0,153,204,0.14),transparent_30%)]" />
         <div className="absolute inset-0 tech-grid opacity-30" />
 

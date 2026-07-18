@@ -26,21 +26,21 @@ export default function AboutPage() {
   const t = d.about;
 
   return (
-    <main className="relative bg-white overflow-hidden selection:bg-blue-100 selection:text-blue-900 font-sans pb-32">
+    <main className="relative overflow-hidden bg-white pb-[calc(7rem+env(safe-area-inset-bottom))] font-sans selection:bg-blue-100 selection:text-blue-900 md:pb-32">
       
       {/* Background elements */}
       <div className="absolute inset-0 tech-grid opacity-30 pointer-events-none" />
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 h-[600px] w-[600px] rounded-full bg-blue-500/5 blur-[120px] pointer-events-none" />
 
       {/* Hero Header */}
-      <section className="relative pt-32 pb-16 md:pt-48 max-w-7xl mx-auto px-4 sm:px-6">
+      <section className="relative mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6 md:pt-48 md:pb-16">
         <Reveal>
           <div className="max-w-3xl">
             <SectionBadge icon={Activity}>{t.eyebrow}</SectionBadge>
-            <h1 className="page-heading text-ink mb-6 mt-4">
+            <h1 className="page-heading mb-4 mt-4 text-ink md:mb-6">
               {t.title}
             </h1>
-            <p className="text-lg font-semibold leading-relaxed text-slate-600 md:text-xl">
+            <p className="text-base font-semibold leading-7 text-slate-600 md:text-xl md:leading-relaxed">
               {t.subtitle}
             </p>
           </div>
@@ -48,14 +48,14 @@ export default function AboutPage() {
       </section>
 
       {/* Core Split Section */}
-      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 mt-8">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
+      <section className="relative z-10 mx-auto mt-0 max-w-7xl px-4 sm:px-6 md:mt-8">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           
           {/* Left Column: Information */}
           <Reveal>
             <div className="space-y-8">
               <div>
-                <h2 className="text-2xl md:text-3xl font-extrabold text-ink tracking-tight mb-4">
+                <h2 className="mb-3 text-2xl font-extrabold tracking-tight text-ink md:mb-4 md:text-3xl">
                   {t.sectionTitle}
                 </h2>
                 <p className="text-base font-semibold text-slate-500 leading-relaxed">
@@ -97,9 +97,9 @@ export default function AboutPage() {
 
           {/* Right Column: 2 Images */}
           <Reveal delay={0.1}>
-            <div className="grid grid-cols-2 gap-6 relative">
+            <div className="relative grid grid-cols-2 gap-3 md:gap-6">
               {/* Image 1: Clinical Referral Placeholder */}
-              <div className="relative aspect-[3/4] w-full rounded-[2.5rem] overflow-hidden border border-slate-200 shadow-xl transition-transform duration-500 hover:scale-[1.02] mt-8">
+              <div className="relative mt-5 aspect-[3/4] w-full overflow-hidden rounded-2xl border border-slate-200 shadow-xl transition-transform duration-500 hover:scale-[1.02] md:mt-8 md:rounded-[2.5rem]">
                 <Image 
                   src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80" 
                   alt={t.clinicalModel} 
@@ -112,7 +112,7 @@ export default function AboutPage() {
               </div>
 
               {/* Image 2: Digital Systems Dashboard Placeholder */}
-              <div className="relative aspect-[3/4] w-full rounded-[2.5rem] overflow-hidden border border-slate-200 shadow-xl transition-transform duration-500 hover:scale-[1.02]">
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-slate-200 shadow-xl transition-transform duration-500 hover:scale-[1.02] md:rounded-[2.5rem]">
                 <Image 
                   src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=80" 
                   alt={t.techOperations} 

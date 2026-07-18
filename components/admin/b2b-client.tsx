@@ -1,25 +1,44 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Search, MoreHorizontal, Building2, X, Activity, Save, Loader2, Plus, Calendar } from "lucide-react";
+import {
+  Search,
+  MoreHorizontal,
+  X,
+  Activity,
+  Save,
+  Loader2,
+  Plus,
+  Calendar,
+  Monitor,
+  Zap,
+  type LucideIcon
+} from "lucide-react";
 import { updateB2BProject } from "@/lib/admin-actions";
 import { Button } from "@/components/ui/button";
 import { type B2BProjectRow } from "@/lib/supabase/schema";
 import { cn } from "@/lib/utils";
 
 type B2BVariant = "web-dev" | "automation";
+type B2BIconName = "monitor" | "zap";
+
+const b2bIcons: Record<B2BIconName, LucideIcon> = {
+  monitor: Monitor,
+  zap: Zap
+};
 
 export function B2BClient({ 
   initialProjects, 
   title, 
-  icon: Icon,
+  iconName,
   variant
 }: { 
   initialProjects: B2BProjectRow[],
   title: string,
-  icon: any,
+  iconName: B2BIconName,
   variant: B2BVariant
 }) {
+  const Icon = b2bIcons[iconName];
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedProject, setSelectedProject] = useState<B2BProjectRow | null>(null);
@@ -246,7 +265,7 @@ type TableColumn = {
   key: string;
   label: string;
   align?: "left" | "right";
-  render: (item: B2BProjectRow, Icon: any) => React.ReactNode;
+  render: (item: B2BProjectRow, Icon: LucideIcon) => React.ReactNode;
 };
 
 function getStringValue(item: B2BProjectRow, keys: string[], fallback = "—") {

@@ -1,12 +1,29 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import createGlobe, { type COBEOptions } from "cobe"
 import { useMotionValue, useSpring } from "framer-motion"
 
+import {
+  clusterGlobeLabels,
+  getGlobeProjectionRadius,
+  projectGlobeLocation,
+} from "@/lib/globe-projection"
 import { cn } from "@/lib/utils"
 
 const MOVEMENT_DAMPING = 1400
+
+type GlobeMarkerLabel = {
+  location: [number, number]
+  label: string
+  flag: string
+}
+
+type LabelPosition = GlobeMarkerLabel & {
+  x: number
+  y: number
+  visible: boolean
+}
 
 const GLOBE_CONFIG: COBEOptions = {
   width: 1000,
@@ -42,17 +59,25 @@ const GLOBE_CONFIG: COBEOptions = {
 export function Globe({
   className,
   config = GLOBE_CONFIG,
+  markerLabels = [],
 }: {
   className?: string
   config?: COBEOptions
+  markerLabels?: GlobeMarkerLabel[]
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [isSupported, setIsSupported] = useState(true)
   const [isInViewport, setIsInViewport] = useState(true)
+  const [labelPositions, setLabelPositions] = useState<LabelPosition[]>([])
   const phiRef = useRef(config.phi)
   const widthRef = useRef(0)
+  const frameRef = useRef(0)
   const pointerInteracting = useRef<number | null>(null)
   const pointerInteractionMovement = useRef(0)
+  const labelClusters = useMemo(
+    () => clusterGlobeLabels(labelPositions),
+    [labelPositions],
+  )
 
   const r = useMotionValue(0)
   const rs = useSpring(r, {
@@ -111,15 +136,41 @@ export function Globe({
     window.addEventListener("resize", onResize)
     onResize()
 
+    const projectLabels = (phi: number) => {
+      if (markerLabels.length === 0) return
+
+      setLabelPositions(markerLabels.map((marker) => {
+        const theta = config.theta ?? 0
+        const { viewX, viewY, visible } = projectGlobeLocation(
+          marker.location,
+          phi,
+          theta,
+        )
+        const projectionRadius = getGlobeProjectionRadius(config.scale)
+
+        return {
+          ...marker,
+          x: 50 + viewX * projectionRadius,
+          y: 50 - viewY * projectionRadius,
+          visible,
+        }
+      }))
+    }
+
     const globe = createGlobe(canvasRef.current!, {
       ...config,
       width: widthRef.current * 2,
       height: widthRef.current * 2,
       onRender: (state) => {
         if (!pointerInteracting.current) phiRef.current += 0.003
-        state.phi = phiRef.current + rs.get()
+        const phi = phiRef.current + rs.get()
+        state.phi = phi
         state.width = widthRef.current * 2
         state.height = widthRef.current * 2
+        frameRef.current += 1
+        if (frameRef.current % 3 === 0) {
+          projectLabels(phi)
+        }
       },
     })
 
@@ -133,7 +184,7 @@ export function Globe({
       globe.destroy()
       window.removeEventListener("resize", onResize)
     }
-  }, [rs, config, isInViewport])
+  }, [rs, config, isInViewport, markerLabels])
 
   return (
     <div
@@ -143,23 +194,43 @@ export function Globe({
       )}
     >
       {isSupported ? (
-        <canvas
-          className={cn(
-            "size-full opacity-0 transition-opacity duration-500 contain-[layout_paint_size]"
-          )}
-          ref={canvasRef}
-          aria-label="Interactive global dispatch coverage map"
-          onPointerDown={(e) => {
-            pointerInteracting.current = e.clientX
-            updatePointerInteraction(e.clientX)
-          }}
-          onPointerUp={() => updatePointerInteraction(null)}
-          onPointerOut={() => updatePointerInteraction(null)}
-          onMouseMove={(e) => updateMovement(e.clientX)}
-          onTouchMove={(e) =>
-            e.touches[0] && updateMovement(e.touches[0].clientX)
-          }
-        />
+        <>
+          <canvas
+            className={cn(
+              "size-full opacity-0 transition-opacity duration-500 contain-[layout_paint_size]"
+            )}
+            ref={canvasRef}
+            aria-label="Interactive global dispatch coverage map"
+            onPointerDown={(e) => {
+              pointerInteracting.current = e.clientX
+              updatePointerInteraction(e.clientX)
+            }}
+            onPointerUp={() => updatePointerInteraction(null)}
+            onPointerOut={() => updatePointerInteraction(null)}
+            onMouseMove={(e) => updateMovement(e.clientX)}
+            onTouchMove={(e) =>
+              e.touches[0] && updateMovement(e.touches[0].clientX)
+            }
+          />
+          {labelClusters.length > 0 ? (
+            <div className="pointer-events-none absolute inset-0" aria-hidden>
+              {labelClusters.map((cluster) => (
+                <span
+                  key={cluster.markers.map((marker) => marker.label).join("-")}
+                  className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full border border-blue-100 bg-white/92 px-2 py-1 text-[10px] font-black text-slate-700 shadow-lg shadow-blue-900/10 backdrop-blur"
+                  style={{ left: `${cluster.x}%`, top: `${cluster.y}%` }}
+                >
+                  {cluster.markers.map((marker) => (
+                    <span key={marker.label} className="inline-flex items-center gap-0.5">
+                      <span className="text-sm leading-none">{marker.flag}</span>
+                      <span>{marker.label}</span>
+                    </span>
+                  ))}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </>
       ) : (
         <div className="flex size-full items-center justify-center rounded-full border border-ocean/10 bg-white/70 p-10 text-center shadow-premium">
           <div>

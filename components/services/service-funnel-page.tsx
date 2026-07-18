@@ -88,7 +88,7 @@ export function ServiceFunnelPage({
 
   return (
     <main className="relative overflow-hidden bg-white pb-24 font-sans selection:bg-blue-100 selection:text-blue-900 md:pb-32">
-      <section className="relative overflow-hidden bg-porcelain px-4 pb-20 pt-32 sm:px-6 md:pb-24 md:pt-44">
+      <section className="relative overflow-hidden bg-porcelain px-4 pb-14 pt-14 sm:px-6 md:pb-24 md:pt-44">
         <div className="absolute inset-0 tech-grid opacity-40" />
         <div
           className={`absolute inset-x-0 top-0 h-[560px] ${
