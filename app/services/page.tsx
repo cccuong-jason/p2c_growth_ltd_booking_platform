@@ -102,7 +102,7 @@ export default function ServicesPage() {
         ? "Thông tin khách hàng, yêu cầu hỗ trợ, trạng thái và đối tác đơn giản cho các đội ngũ cần hiển thị nhanh chóng." 
         : "為管理高信任度客戶關係的團隊提供輕量級儀表板。",
       href: "/coming-soon",
-      image: "/assets/our-services/crm.png",
+      image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=85",
     },
     {
       id: "platform",
@@ -126,14 +126,14 @@ export default function ServicesPage() {
         ? "Các tích hợp tùy chỉnh, liên kết API và cơ sở dữ liệu chuyên biệt được xây dựng xung quanh các quy tắc vận hành cụ thể của bạn." 
         : "根據您的特定派發規則構建的自定義集成、API 鏈接和專用數據庫。",
       href: "/contact",
-      image: "/assets/our-services/tailored.png",
+      image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=85",
     },
   ];
 
   return (
     <main className="relative bg-white overflow-hidden selection:bg-blue-100 selection:text-blue-900 font-sans pb-24">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 md:pt-48 md:pb-32 bg-porcelain overflow-hidden">
+      <section className="relative pt-14 pb-14 md:pt-48 md:pb-32 bg-porcelain overflow-hidden">
         <div className="absolute inset-0 tech-grid opacity-50" />
         <div className="relative z-10 flex flex-col items-center text-center px-4 sm:px-6 max-w-5xl mx-auto">
           <Reveal>
@@ -162,20 +162,38 @@ export default function ServicesPage() {
           return (
             <Reveal key={item.id} delay={idx * 0.05} className="w-full">
               <article className={cn(
-                "group relative w-full rounded-[2.5rem] border border-slate-200 bg-white p-8 md:p-12 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col justify-between gap-8 md:items-center",
+                "group relative w-full rounded-[2rem] md:rounded-[2.5rem] border border-blue-100 md:border-slate-200 bg-white p-0 md:p-12 shadow-premium hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col justify-between gap-0 md:gap-8 md:items-center",
+                isP2CHealth ? "shadow-xl shadow-blue-900/12" : "",
                 isEven ? "md:flex-row" : "md:flex-row-reverse"
               )}>
                 <div className="absolute inset-0 tech-grid opacity-20 pointer-events-none" />
+
+                {/* Image / Graphic Block */}
+                <div className="relative order-1 h-[220px] w-full overflow-hidden bg-slate-100 md:order-none md:h-[260px] md:w-[45%] md:rounded-2xl md:border md:border-slate-100 md:shadow-sm z-10 flex-shrink-0">
+                  {isP2CHealth ? (
+                    <>
+                      <HealthImageSlider />
+                      <div className="absolute left-4 top-4 rounded-full bg-white/92 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-ocean shadow-sm backdrop-blur md:hidden">
+                        Featured
+                      </div>
+                    </>
+                  ) : (
+                    <div
+                      className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+                      style={{ backgroundImage: `url(${item.image})` }}
+                    />
+                  )}
+                </div>
                 
                 {/* Content Block */}
-                <div className="relative z-10 flex-1 max-w-lg">
-                  <span className="rounded-lg bg-blue-50 text-[10px] font-black uppercase tracking-widest text-ocean px-3 py-1.5 inline-block mb-4">
+                <div className="relative z-10 order-2 flex-1 bg-ocean p-6 text-white md:order-none md:max-w-lg md:bg-transparent md:p-0 md:text-inherit">
+                  <span className="rounded-full bg-white/14 text-[10px] font-black uppercase tracking-widest text-blue-50 px-3 py-1.5 inline-block mb-4 md:rounded-lg md:bg-blue-50 md:text-ocean">
                     {item.eyebrow}
                   </span>
-                  <h3 className="text-2xl md:text-3xl font-black text-ink tracking-tight mb-4 leading-tight">
+                  <h3 className="text-[26px] md:text-3xl font-black text-white md:text-ink tracking-tight mb-3 md:mb-4 leading-tight">
                     {item.title}
                   </h3>
-                  <p className="text-sm md:text-base font-semibold leading-relaxed text-slate-500 mb-8">
+                  <p className="text-sm md:text-base font-semibold leading-6 md:leading-relaxed text-blue-50/85 md:text-slate-500 mb-6 md:mb-8">
                     {item.body}
                   </p>
                   
@@ -184,13 +202,13 @@ export default function ServicesPage() {
                       <>
                         <Link
                           href="/services/physiotherapy/booking"
-                          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-ocean px-5 text-xs font-black text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105 hover:bg-blue-600 active:scale-95"
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white md:bg-ocean px-5 text-xs font-black text-ocean md:text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105 hover:bg-blue-50 md:hover:bg-blue-600 active:scale-95"
                         >
                           {locale === "en" ? "Book expert" : locale === "vi" ? "Đặt lịch chuyên gia" : "預約專家"} <ArrowRight className="h-4 w-4" aria-hidden />
                         </Link>
                         <Link
                           href="/services/physiotherapy"
-                          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-xs font-black text-slate-600 shadow-sm transition-all hover:bg-slate-50 active:scale-95"
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/20 md:border-slate-200 bg-white/10 md:bg-white px-5 text-xs font-black text-white md:text-slate-600 shadow-sm transition-all hover:bg-white/15 md:hover:bg-slate-50 active:scale-95"
                         >
                           {locale === "en" ? "Learn more" : locale === "vi" ? "Tìm hiểu thêm" : "了解更多"}
                         </Link>
@@ -198,7 +216,7 @@ export default function ServicesPage() {
                     ) : (
                       <Link
                         href={item.href}
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-ocean px-5 text-xs font-black text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105 hover:bg-blue-600 active:scale-95"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white md:bg-ocean px-5 text-xs font-black text-ocean md:text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105 hover:bg-blue-50 md:hover:bg-blue-600 active:scale-95"
                       >
                         {item.id === "custom"
                           ? (locale === "en" ? "Contact Us" : locale === "vi" ? "Liên hệ" : "聯絡我們")
@@ -209,17 +227,6 @@ export default function ServicesPage() {
                   </div>
                 </div>
 
-                {/* Image / Graphic Block */}
-                <div className="relative w-full md:w-[45%] h-[200px] md:h-[260px] rounded-2xl overflow-hidden border border-slate-100 shadow-sm z-10 flex-shrink-0">
-                  {isP2CHealth ? (
-                    <HealthImageSlider />
-                  ) : (
-                    <div
-                      className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-                      style={{ backgroundImage: `url(${item.image})` }}
-                    />
-                  )}
-                </div>
               </article>
             </Reveal>
           );

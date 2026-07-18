@@ -2,7 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { Activity, ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { Activity, ArrowRight, ChevronDown, Grid2X2, Home, Info, Menu, MessageCircle, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { SectionBadge } from "@/components/ui/section-badge";
@@ -25,7 +27,9 @@ const languages = [
 export function SiteHeader() {
   const { locale, setLocale } = useLocale();
   const copy = getDictionary(locale);
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [mobileNavView, setMobileNavView] = React.useState<"main" | "services">("main");
 
   const currentLang = languages.find((l) => l.code.toLowerCase() === locale) || languages[0];
 
@@ -57,8 +61,16 @@ export function SiteHeader() {
     }
   ];
 
+  const mobileNavItems = [
+    { href: "/", label: copy.nav.home, icon: Home },
+    { href: "/about", label: copy.nav.about, icon: Info },
+    { href: "/services", label: copy.nav.services, icon: Grid2X2 },
+    { href: "/contact", label: copy.nav.contact, icon: MessageCircle }
+  ];
+
   return (
-    <header className="fixed inset-x-0 top-4 z-50 px-4 md:px-6">
+    <>
+    <header className="fixed inset-x-0 top-4 z-50 hidden px-4 md:block md:px-6">
       <div className="glass-panel mx-auto flex max-w-7xl items-center justify-between rounded-2xl border border-white/20 px-5 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl">
         <Link href="/" className="flex items-center gap-3 rounded-md pr-2 text-lg font-extrabold tracking-tight text-ink relative z-20">
           <Logo className="h-10 w-10 shrink-0" />
@@ -151,6 +163,117 @@ export function SiteHeader() {
         </div>
       </div>
     </header>
+    <AnimatePresence mode="wait">
+      {mobileNavView === "main" ? (
+        <motion.nav
+          key="mobile-main"
+          initial={{ y: 16, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 16, opacity: 0 }}
+          transition={{ duration: 0.22, ease: "easeOut" }}
+          className="fixed inset-x-0 bottom-0 z-50 w-screen rounded-none border-t border-slate-200 bg-white shadow-[0_-10px_35px_rgba(15,23,42,0.08)] md:hidden"
+          aria-label="Mobile primary navigation"
+        >
+          <div className="grid grid-cols-4 gap-1 px-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2">
+            {mobileNavItems.map((item) => {
+              const isActive = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+              const Icon = item.icon;
+              const isServices = item.href === "/services";
+
+              if (isServices) {
+                return (
+                  <button
+                    key={item.href}
+                    type="button"
+                    onClick={() => setMobileNavView("services")}
+                    className={`flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[10px] font-black transition-colors ${
+                      isActive ? "text-ocean" : "text-slate-500"
+                    }`}
+                    aria-label={item.label}
+                  >
+                    <span className={`flex h-8 min-w-11 items-center justify-center rounded-full px-3 transition-colors ${
+                      isActive
+                        ? "bg-ocean text-white shadow-sm shadow-blue-500/20"
+                        : "bg-transparent text-slate-500"
+                    }`}>
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span>{item.label}</span>
+                  </button>
+                );
+              }
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[10px] font-black transition-colors ${
+                    isActive ? "text-ocean" : "text-slate-500"
+                  }`}
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  <span className={`flex h-8 min-w-11 items-center justify-center rounded-full px-3 transition-colors ${
+                    isActive
+                      ? "bg-ocean text-white shadow-sm shadow-blue-500/20"
+                      : "bg-transparent text-slate-500"
+                  }`}>
+                    <Icon className="h-5 w-5" aria-hidden />
+                  </span>
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </motion.nav>
+      ) : (
+        <motion.nav
+          key="mobile-services"
+          initial={{ y: 16, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 16, opacity: 0 }}
+          transition={{ duration: 0.22, ease: "easeOut" }}
+          className="fixed inset-x-0 bottom-0 z-50 w-screen rounded-none border-t border-slate-200 bg-white shadow-[0_-10px_35px_rgba(15,23,42,0.08)] md:hidden"
+          aria-label="Mobile services navigation"
+        >
+          <div className="px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
+            <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setMobileNavView("main")}
+                className="inline-flex h-10 items-center gap-2 text-sm font-black text-slate-500 transition-colors hover:text-ocean"
+              >
+                <ChevronDown className="h-4 w-4 rotate-90" aria-hidden />
+                Back
+              </button>
+              <div className="text-[10px] font-black uppercase tracking-[0.24em] text-ocean">
+                {copy.nav.services}
+              </div>
+              <Link
+                href="/services"
+                className="text-sm font-black text-slate-400 transition-colors hover:text-ocean"
+                onClick={() => setMobileNavView("main")}
+              >
+                All
+              </Link>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {localizedServiceItems.map((service) => (
+                <Link
+                  key={service.label}
+                  href={service.href}
+                  onClick={() => setMobileNavView("main")}
+                  className="min-h-[4.5rem] rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-left transition-colors hover:border-ocean/30 hover:bg-blue-50"
+                >
+                  <span className="block text-sm font-black leading-tight text-ink">{service.label}</span>
+                  <span className="mt-1 block max-h-8 overflow-hidden text-[11px] font-semibold leading-4 text-slate-500">{service.body}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </motion.nav>
+      )}
+    </AnimatePresence>
+    </>
   );
 }
 
@@ -159,7 +282,7 @@ export function SiteFooter() {
   const copy = getDictionary(locale);
 
   return (
-    <footer className="border-t border-blue-400/20 bg-ocean text-blue-100">
+    <footer className="border-t border-blue-400/20 bg-ocean pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-blue-100 md:pb-0">
       <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 text-sm md:grid-cols-[2fr_1fr_1fr]">
         <div className="space-y-6">
           <Link href="/" className="flex items-center gap-3 font-extrabold text-white tracking-tight text-lg relative z-20">

@@ -166,7 +166,18 @@ describe("email integration", () => {
         from: "P2C Health <medicoexpert@p2cgrowths.co.uk>",
         to: "john@doe.com",
         subject: "Your physiotherapy booking has been accepted",
-        text: expect.stringContaining("Your physiotherapy booking request has been accepted")
+        text: expect.stringContaining("Your physiotherapy booking request has been accepted"),
+        html: expect.stringContaining("Appointment Details")
+      })
+    );
+    expect(resendInstance.emails.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        html: expect.stringContaining("Before your appointment")
+      })
+    );
+    expect(resendInstance.emails.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        html: expect.stringContaining("P2C Health")
       })
     );
   });

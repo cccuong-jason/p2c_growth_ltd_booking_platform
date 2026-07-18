@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, Rocket } from "lucide-react";
 import { Reveal } from "@/components/home/motion-primitives";
+import { SectionBadge } from "@/components/ui/section-badge";
 import { useLocale } from "@/components/providers/locale-provider";
 import { getDictionary } from "@/lib/i18n/dictionary";
 
@@ -12,7 +13,7 @@ export default function ComingSoonPage() {
   const t = d.comingSoon;
 
   return (
-    <main className="relative bg-white overflow-hidden selection:bg-blue-100 selection:text-blue-900 font-sans min-h-[85vh] flex items-center justify-center">
+    <main className="relative bg-white overflow-hidden selection:bg-blue-100 selection:text-blue-900 font-sans min-h-[85vh] flex items-start justify-center pt-14 md:items-center md:pt-0">
       <div className="absolute inset-0 tech-grid opacity-50" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-ocean/5 rounded-full blur-[100px] pointer-events-none" />
 
@@ -21,7 +22,7 @@ export default function ComingSoonPage() {
           <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-ocean/10 text-ocean shadow-sm">
             <Rocket className="h-10 w-10" />
           </div>
-          <p className="text-[11px] font-black uppercase tracking-[0.24em] text-ocean mb-4">{t.tag}</p>
+          <SectionBadge icon={Rocket}>{t.tag}</SectionBadge>
           <h1 className="page-heading text-ink mb-6">
             {t.title}
           </h1>

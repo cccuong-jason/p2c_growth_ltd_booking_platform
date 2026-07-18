@@ -76,7 +76,7 @@ export default function PhysiotherapyPage() {
 
 
       {/* Hero Header Section */}
-      <section className="relative pt-24 pb-16 md:pt-36 bg-porcelain overflow-hidden flex items-center justify-center min-h-[420px]">
+      <section className="relative pt-12 pb-12 md:pt-36 bg-porcelain overflow-hidden flex items-center justify-center md:min-h-[420px]">
         <div className="absolute inset-0 w-full h-full">
           <AnimatePresence mode="wait">
             <motion.div

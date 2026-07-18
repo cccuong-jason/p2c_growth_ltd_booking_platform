@@ -185,16 +185,117 @@ function buildBookingInternalEmail(from: string, booking: BookingEmailDetails): 
   };
 }
 
+function buildAcceptedBookingHtml(booking: BookingEmailDetails): string {
+  const visitType = booking.isHomeVisit ? "Home visit" : "Clinic visit";
+  const provider = booking.assignedPartnerName || "P2C Health coordination team";
+  const location = booking.isHomeVisit
+    ? [booking.addressDetails, booking.ukPostcode].filter(Boolean).join(", ")
+    : "Clinic appointment";
+  const patient = escapeHtml(booking.patientName);
+  const providerHtml = escapeHtml(provider);
+  const confirmedTime = escapeHtml(formatDateTime(booking.bookingDate));
+  const service = escapeHtml(booking.serviceCategory.replace(/_/g, " "));
+  const locationHtml = escapeHtml(location || "To be confirmed");
+
+  return `<!doctype html>
+<html>
+  <body style="margin:0;background:#f2f7f5;font-family:Arial,Helvetica,sans-serif;color:#2f3b45;">
+    <div style="max-width:680px;margin:0 auto;padding:32px 20px;">
+      <table role="presentation" style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="padding:0 0 28px;">
+            <table role="presentation" style="border-collapse:collapse;">
+              <tr>
+                <td style="width:42px;height:42px;border-radius:14px;background:#16a36a;color:#ffffff;text-align:center;font-size:28px;font-weight:900;line-height:42px;">+</td>
+                <td style="padding-left:12px;font-size:25px;font-weight:900;color:#263241;">P2C Health</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="font-size:20px;line-height:1.5;font-weight:800;padding-bottom:20px;">
+            Hi ${patient},
+          </td>
+        </tr>
+        <tr>
+          <td style="font-size:25px;line-height:1.3;font-weight:500;padding-bottom:26px;">
+            Your physiotherapy booking has been <span style="color:#16a36a;font-weight:900;">confirmed!</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding-bottom:28px;">
+            <table role="presentation" style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #dde7e3;border-radius:22px;box-shadow:0 12px 32px rgba(15,23,42,0.10);overflow:hidden;">
+              <tr>
+                <td style="width:82px;background:#16a36a;text-align:center;">
+                  <div style="display:inline-block;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.22);color:#ffffff;font-size:24px;line-height:42px;">✓</div>
+                </td>
+                <td style="padding:28px 28px 26px;">
+                  <h2 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#4b5563;">Appointment Details</h2>
+                  <p style="margin:0 0 9px;font-size:17px;line-height:1.45;">Booked with: <strong>${providerHtml}</strong></p>
+                  <p style="margin:0 0 9px;font-size:17px;line-height:1.45;">Date: <strong>${confirmedTime}</strong></p>
+                  <p style="margin:0 0 9px;font-size:17px;line-height:1.45;">Booking for: <strong>${patient}</strong></p>
+                  <p style="margin:0;font-size:17px;line-height:1.45;">Service: <strong style="text-transform:capitalize;">${service}</strong></p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="border-top:1px solid #d9e2df;padding:26px 0 10px;">
+            <h2 style="margin:0;font-size:26px;line-height:1.25;color:#263241;">Before your appointment</h2>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:10px 0 24px;">
+            <table role="presentation" style="width:100%;border-collapse:collapse;">
+              <tr>
+                <td style="width:82px;vertical-align:top;padding-top:6px;">
+                  <div style="width:58px;height:58px;border-radius:16px;border:2px solid #263241;text-align:center;line-height:58px;font-size:30px;background:#ffffff;">✎</div>
+                </td>
+                <td style="vertical-align:top;">
+                  <h3 style="margin:0 0 8px;font-size:20px;line-height:1.35;color:#263241;">Keep your phone available</h3>
+                  <p style="margin:0;font-size:16px;line-height:1.55;color:#43515c;">
+                    We may contact you before the appointment if the provider needs final access, arrival, or clinical coordination details.
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="border-top:1px solid #d9e2df;padding:24px 0;">
+            <table role="presentation" style="width:100%;border-collapse:collapse;">
+              <tr>
+                <td style="vertical-align:top;width:50%;padding-right:16px;">
+                  <h3 style="margin:0 0 10px;font-size:17px;color:#263241;">Appointment location</h3>
+                  <p style="margin:0 0 8px;font-size:15px;line-height:1.5;color:#43515c;"><strong>${escapeHtml(visitType)}</strong></p>
+                  <p style="margin:0;font-size:15px;line-height:1.5;color:#43515c;">${locationHtml}</p>
+                </td>
+                <td style="vertical-align:top;width:50%;padding-left:16px;">
+                  <h3 style="margin:0 0 10px;font-size:17px;color:#263241;">Need help?</h3>
+                  <p style="margin:0 0 8px;font-size:15px;line-height:1.5;color:#43515c;">Phone: <strong>${CONTACT_PHONE}</strong></p>
+                  <p style="margin:0;font-size:15px;line-height:1.5;color:#43515c;">WhatsApp: <strong>${CONTACT_WHATSAPP}</strong></p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="border-top:1px solid #d9e2df;padding-top:22px;">
+            <h3 style="margin:0 0 12px;font-size:18px;color:#263241;">Important note</h3>
+            <p style="margin:0;font-size:13px;line-height:1.55;color:#64717d;">
+              P2C Growth LTD is a technology and coordination platform, not a clinic or emergency service. If your symptoms become urgent, call 999 or NHS urgent care.
+            </p>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>`;
+}
+
 function buildBookingAcceptedCustomerEmail(from: string, booking: BookingEmailDetails): RecoverableEmailMessage {
   const visitType = booking.isHomeVisit ? "Home visit" : "Clinic visit";
-  const rows: Array<[string, string | null | undefined]> = [
-    ["Patient", booking.patientName],
-    ["Confirmed time", formatDateTime(booking.bookingDate)],
-    ["Visit type", visitType],
-    ["Provider", booking.assignedPartnerName],
-    ["Postcode", booking.ukPostcode],
-    ["Service", booking.serviceCategory]
-  ];
   const text = [
     `Hello ${booking.patientName},`,
     "",
@@ -221,12 +322,7 @@ function buildBookingAcceptedCustomerEmail(from: string, booking: BookingEmailDe
     sourceType: "booking",
     sourceId: booking.id ?? null,
     text,
-    html: htmlShell(
-      "Your physiotherapy booking has been accepted",
-      "Your request is now confirmed by our coordination team. We will contact you if any final detail is needed before the appointment.",
-      rows,
-      `For questions, contact us by phone or WhatsApp on ${CONTACT_PHONE}.`
-    )
+    html: buildAcceptedBookingHtml(booking)
   };
 }
 

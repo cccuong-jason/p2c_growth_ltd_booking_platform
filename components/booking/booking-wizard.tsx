@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useActionState, useEffect, useRef } from "react";
+import { useMemo, useState, useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -274,7 +274,7 @@ function SchedulePicker({ value, onChange, error }: { value: string; onChange: (
 }
 
 // --- Form Components ---
-function SubmitButton() {
+function SubmitButton({ formId, compact = false }: { formId?: string; compact?: boolean }) {
   const { pending } = useFormStatus();
   const { locale } = useLocale();
   const d = getDictionary(locale);
@@ -282,8 +282,9 @@ function SubmitButton() {
 
   return (
     <button 
-      className="inline-flex h-12 w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-ocean px-8 text-sm font-black text-white shadow-lg shadow-blue-500/20 transition-all hover:bg-blue-600 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-70 disabled:pointer-events-none" 
+      className={compact ? "inline-flex h-9 items-center justify-center gap-2 bg-transparent px-1 text-[13px] font-black text-ocean transition-colors hover:text-blue-700 disabled:pointer-events-none disabled:opacity-50" : "inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-ocean px-8 text-base font-black text-white shadow-lg shadow-blue-500/20 transition-colors hover:bg-blue-600 disabled:pointer-events-none disabled:opacity-70 md:h-12 md:w-auto md:rounded-xl md:text-sm md:transition-all md:hover:scale-[1.02] md:active:scale-[0.98]"}
       disabled={Boolean(pending)}
+      form={formId}
     >
       {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />}
       {pending ? wizardCopy.submittingBtn : wizardCopy.submitBtn}
@@ -301,7 +302,7 @@ function InputWithIcon({ icon: Icon, label, error, ...props }: any) {
         </div>
         <input 
           className={cn(
-            "w-full rounded-xl border pl-11 pr-4 py-3 text-sm text-ink placeholder-slate-400 transition-all shadow-sm outline-none",
+            "h-14 w-full rounded-2xl border pl-12 pr-4 text-base font-semibold text-ink placeholder-slate-400 shadow-sm outline-none transition-all md:h-auto md:rounded-xl md:py-3 md:pl-11 md:text-sm md:font-normal",
             error 
               ? "border-rose-200 bg-rose-50/30 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10" 
               : "border-slate-200 bg-white focus:border-ocean focus:ring-4 focus:ring-ocean/10"
@@ -325,7 +326,6 @@ export function BookingWizard() {
   const d = getDictionary(locale);
   const wizardCopy = d.physiotherapy.bookingWizard;
 
-  const containerRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [service, setService] = useState<ServiceCategory>(serviceCategories[0].id);
   const [medicalLegalReferralType, setMedicalLegalReferralType] = useState("");
@@ -358,9 +358,7 @@ export function BookingWizard() {
   }, []);
 
   useEffect(() => {
-    if (containerRef.current) {
-      containerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
   const steps = [
@@ -431,11 +429,35 @@ export function BookingWizard() {
   if (!hasHydrated) return null;
 
   return (
-    <div ref={containerRef} className="w-full max-w-6xl mx-auto flex flex-col lg:flex-row gap-8 items-start scroll-mt-32">
-      
+    <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-4 scroll-mt-6 lg:flex-row lg:gap-8 lg:scroll-mt-32">
+      <div className="sticky top-0 z-50 -mx-4 flex w-[calc(100%+2rem)] items-center justify-between gap-3 border-b border-slate-100 bg-white/95 px-4 py-2 backdrop-blur md:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            setStep((current) => Math.max(0, current - 1));
+            setErrors({});
+          }}
+          className="inline-flex h-9 items-center justify-center gap-1.5 bg-transparent px-1 text-[13px] font-black text-slate-500 transition-colors hover:text-ocean disabled:pointer-events-none disabled:opacity-35"
+          disabled={Boolean(step === 0)}
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          {wizardCopy.backBtn}
+        </button>
+        {step < 3 ? (
+          <button
+            type="button"
+            onClick={handleContinue}
+            className="inline-flex h-9 items-center justify-center gap-2 bg-transparent px-1 text-[13px] font-black text-ocean transition-colors hover:text-blue-700"
+          >
+            {wizardCopy.continueBtn} <ArrowRight className="h-4 w-4" aria-hidden />
+          </button>
+        ) : (
+          <SubmitButton formId="physio-booking-form" compact />
+        )}
+      </div>
       {/* Sidebar Progress */}
-      <aside className="w-full lg:w-[280px] shrink-0 space-y-6 lg:sticky lg:top-32">
-        <BentoCard className="p-6 md:p-8 bg-white border-slate-200 shadow-sm overflow-visible">
+      <aside className="w-full shrink-0 space-y-6 lg:sticky lg:top-32 lg:w-[280px]">
+        <BentoCard className="overflow-visible rounded-none border-0 bg-transparent p-0 shadow-none md:rounded-[2rem] md:border-slate-200 md:bg-white md:p-8 md:shadow-sm">
           <div className="hidden lg:flex flex-col gap-10 relative">
             <div className="absolute left-[23px] top-6 bottom-6 w-0.5 bg-slate-200" />
             <div 
@@ -483,14 +505,14 @@ export function BookingWizard() {
           </div>
 
           {/* Mobile View Progress */}
-          <div className="lg:hidden flex flex-col gap-4">
-             <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 bg-transparent px-1 py-2 lg:hidden">
+             <div className="flex items-center justify-between gap-4">
                 <span className="text-[10px] font-black tracking-widest text-slate-400 uppercase">
                   {isSuccess ? wizardCopy.complete : wizardCopy.stepIndicator.replace('{current}', String(step + 1)).replace('{total}', String(steps.length))}
                 </span>
                 <span className="text-sm font-black text-ink">{isSuccess ? 100 : Math.round(progress)}% {wizardCopy.complete}</span>
              </div>
-             <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+             <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                 <motion.div 
                   initial={{ width: 0 }}
                   animate={{ width: `${isSuccess ? 100 : progress}%` }}
@@ -514,7 +536,7 @@ export function BookingWizard() {
 
       {/* Main Content Card */}
       <div className="flex-1 w-full space-y-6">
-        <BentoCard className={cn("p-0 shadow-soft-xl border-slate-200 bg-white relative overflow-hidden", isSuccess ? "min-h-[500px] flex items-center justify-center" : "")}>
+        <BentoCard className={cn("relative overflow-hidden border-0 bg-transparent p-0 shadow-none md:border-slate-200 md:bg-white md:shadow-soft-xl", isSuccess ? "flex min-h-[500px] items-center justify-center rounded-[2rem] bg-white shadow-soft-xl ring-1 ring-blue-100 md:ring-0" : "")}>
           <AnimatePresence mode="wait">
             {isSuccess ? (
               <motion.div
@@ -562,36 +584,36 @@ export function BookingWizard() {
               </motion.div>
             ) : (
               <motion.div key="form" exit={{ opacity: 0 }} className="flex flex-col h-full w-full">
-                <div className="p-8 md:p-10 border-b border-slate-100 bg-slate-50/30">
+                <div className="px-1 pb-5 pt-2 md:border-b md:border-slate-100 md:bg-slate-50/30 md:p-10">
                   <AnimatePresence mode="wait">
                       {step === 0 && (
                         <motion.div key="t0" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
-                          <h2 className="text-2xl md:text-3xl font-extrabold text-ink tracking-tight">{wizardCopy.chooseSupport}</h2>
-                          <p className="mt-2 text-sm md:text-base font-medium text-slate-500">{wizardCopy.chooseSupportDesc}</p>
+                          <h2 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-ink md:text-3xl">{wizardCopy.chooseSupport}</h2>
+                          <p className="mt-2 text-[15px] font-medium leading-7 text-slate-500 md:text-base">{wizardCopy.chooseSupportDesc}</p>
                         </motion.div>
                       )}
                       {step === 1 && (
                         <motion.div key="t1" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
-                          <h2 className="text-2xl md:text-3xl font-extrabold text-ink tracking-tight">{wizardCopy.patientDetails}</h2>
-                          <p className="mt-2 text-sm md:text-base font-medium text-slate-500">{wizardCopy.patientDetailsDesc}</p>
+                          <h2 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-ink md:text-3xl">{wizardCopy.patientDetails}</h2>
+                          <p className="mt-2 text-[15px] font-medium leading-7 text-slate-500 md:text-base">{wizardCopy.patientDetailsDesc}</p>
                         </motion.div>
                       )}
                       {step === 2 && (
                         <motion.div key="t2" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
-                          <h2 className="text-2xl md:text-3xl font-extrabold text-ink tracking-tight">{wizardCopy.scheduleVisitTitle}</h2>
-                          <p className="mt-2 text-sm md:text-base font-medium text-slate-500">{wizardCopy.scheduleVisitDesc}</p>
+                          <h2 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-ink md:text-3xl">{wizardCopy.scheduleVisitTitle}</h2>
+                          <p className="mt-2 text-[15px] font-medium leading-7 text-slate-500 md:text-base">{wizardCopy.scheduleVisitDesc}</p>
                         </motion.div>
                       )}
                       {step === 3 && (
                         <motion.div key="t3" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
-                          <h2 className="text-2xl md:text-3xl font-extrabold text-ink tracking-tight">{wizardCopy.confirmTitle}</h2>
-                          <p className="mt-2 text-sm md:text-base font-medium text-slate-500">{wizardCopy.confirmDesc}</p>
+                          <h2 className="text-[1.75rem] font-extrabold leading-tight tracking-tight text-ink md:text-3xl">{wizardCopy.confirmTitle}</h2>
+                          <p className="mt-2 text-[15px] font-medium leading-7 text-slate-500 md:text-base">{wizardCopy.confirmDesc}</p>
                         </motion.div>
                       )}
                   </AnimatePresence>
                 </div>
 
-                <form action={action} className="p-8 md:p-10">
+                <form id="physio-booking-form" action={action} className="px-1 pb-8 pt-0 md:p-10">
                   {/* Persisted Hidden Inputs */}
                   <input type="hidden" name="serviceCategory" value={service} />
                   <input type="hidden" name="medicalLegalReferralType" value={medicalLegalReferralType} />
@@ -608,18 +630,18 @@ export function BookingWizard() {
                   <input type="hidden" name="ukPostcode" value={addressData.ukPostcode} />
                   <input type="hidden" name="addressDetails" value={addressData.addressDetails} />
 
-                  <div className="min-h-[300px]">
+                  <div className="min-h-[240px] md:min-h-[300px]">
                     <AnimatePresence mode="wait">
                       {step === 0 && (
                         <motion.div
                           key="step0"
-                          initial={{ opacity: 0, x: 10 }}
+                          initial={false}
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: -10 }}
                           transition={{ duration: 0.2 }}
-                          className="space-y-6"
+                          className="space-y-4 md:space-y-6"
                         >
-                          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                          <div className="grid grid-cols-2 gap-3 md:grid-cols-2 lg:grid-cols-3">
                             {serviceCategories.map((item) => {
                               const Icon = serviceIcons[item.id];
                               const isSelected = service === item.id;
@@ -634,26 +656,26 @@ export function BookingWizard() {
                               setErrors({});
                             }}
                             className={cn(
-                              "group rounded-2xl border p-4 text-left transition-all relative overflow-hidden",
+                              "group relative min-h-[104px] overflow-hidden rounded-2xl p-3 text-left transition-colors md:min-h-0 md:border md:p-4",
                               isSelected
-                                ? "border-ocean bg-ocean/5 shadow-md ring-1 ring-ocean/20"
-                                : "border-slate-200 bg-white hover:border-ocean/40"
+                                ? "bg-ocean text-white shadow-lg shadow-blue-500/20 md:border-ocean md:ring-1 md:ring-ocean/20"
+                                : "bg-slate-50/70 hover:bg-blue-50 md:border-blue-100 md:bg-white md:hover:border-ocean/40"
                             )}
                           >
-                            <div className="relative z-10">
+                            <div className="relative z-10 flex h-full flex-col justify-between gap-3 md:block">
                               <span className={cn(
-                                "flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
-                                isSelected ? "bg-ocean text-white shadow-sm" : "bg-slate-100 text-slate-400 group-hover:bg-ocean/10 group-hover:text-ocean"
+                                "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-colors md:h-10 md:w-10 md:rounded-xl",
+                                isSelected ? "bg-white/15 text-white shadow-sm" : "bg-blue-50 text-ocean group-hover:bg-ocean/10"
                               )}>
                                 <Icon className="h-5 w-5" aria-hidden />
                               </span>
                               <span className={cn(
-                                "mt-4 block text-xs font-bold leading-tight",
-                                isSelected ? "text-ocean" : "text-ink"
+                                "block pr-3 text-sm font-black leading-tight md:mt-4 md:pr-0 md:text-xs md:font-bold",
+                                isSelected ? "text-white" : "text-ink"
                               )}>{(wizardCopy.categories as any)[item.id] || item.title}</span>
                             </div>
                             {isSelected && (
-                              <div className="absolute top-2 right-2 text-ocean">
+                              <div className="absolute right-3 top-3 text-white md:right-2 md:top-2">
                                  <Check className="h-4 w-4" />
                               </div>
                             )}
@@ -672,7 +694,7 @@ export function BookingWizard() {
                           <div className="relative group">
                             <select
                               className={cn(
-                                "w-full rounded-xl border bg-white px-4 py-3 text-sm text-ink transition-all appearance-none outline-none",
+                                "h-14 w-full appearance-none rounded-2xl border bg-white px-4 text-base font-semibold text-ink outline-none transition-all md:h-auto md:rounded-xl md:py-3 md:text-sm md:font-normal",
                                 errors.medicalLegalReferralType ? "border-rose-200 bg-rose-50/30 ring-rose-500/10" : "border-blue-200 focus:border-ocean focus:ring-4 focus:ring-ocean/10"
                               )}
                               required
@@ -712,9 +734,9 @@ export function BookingWizard() {
                     transition={{ duration: 0.2 }}
                     className="space-y-8"
                   >
-                    <div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-6">
-                       <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Reservation Contact</h4>
-                       <div className="flex gap-4">
+                    <div className="rounded-none border-0 bg-transparent p-0 md:rounded-2xl md:border md:border-slate-100 md:bg-slate-50/50 md:p-6">
+                       <h4 className="mb-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Reservation Contact</h4>
+                       <div className="grid gap-3 sm:grid-cols-2 md:flex md:gap-4">
                           {[
                             { id: true, label: "Booking for myself" },
                             { id: false, label: "Booking for someone else" }
@@ -727,10 +749,10 @@ export function BookingWizard() {
                                 setErrors({});
                               }}
                               className={cn(
-                                "flex-1 py-3 px-4 rounded-xl text-xs font-bold transition-all border",
+                                "min-h-14 flex-1 rounded-2xl border px-4 py-3 text-sm font-black transition-all md:min-h-0 md:rounded-xl md:text-xs",
                                 isBookingForSelf === opt.id 
-                                  ? "bg-white border-ocean text-ocean shadow-sm ring-4 ring-ocean/5" 
-                                  : "bg-transparent border-slate-200 text-slate-500 hover:bg-white"
+                                  ? "border-ocean bg-ocean text-white shadow-lg shadow-blue-500/20 ring-4 ring-ocean/5 md:bg-white md:text-ocean md:shadow-sm"
+                                  : "border-blue-100 bg-white text-slate-500 hover:bg-white"
                               )}
                             >
                               {opt.label}
@@ -746,7 +768,7 @@ export function BookingWizard() {
                               exit={{ opacity: 0, height: 0 }}
                               className="overflow-hidden"
                             >
-                              <div className="grid gap-4 md:grid-cols-2 mt-6 pt-6 border-t border-slate-200/60">
+                              <div className="mt-5 grid gap-4 border-t border-slate-200/60 pt-5 md:mt-6 md:grid-cols-2 md:pt-6">
                                 <InputWithIcon 
                                   icon={User} 
                                   label={wizardCopy.yourNameLabel} 
@@ -805,12 +827,12 @@ export function BookingWizard() {
                       <label className="block">
                         <span className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-2">{wizardCopy.phoneLabel}</span>
                         <div className={cn(
-                          "flex h-11 w-full rounded-xl border bg-white transition-all shadow-sm overflow-hidden group",
+                          "group flex h-14 w-full overflow-hidden rounded-2xl border bg-white shadow-sm transition-all md:h-11 md:rounded-xl",
                           errors.patientPhone 
                             ? "border-rose-200 focus-within:border-rose-400 focus-within:ring-4 focus-within:ring-rose-500/10" 
                             : "border-slate-200 focus-within:border-ocean focus-within:ring-4 focus-within:ring-ocean/10"
                         )}>
-                          <div className="relative flex items-center bg-slate-50/50 border-r border-slate-100 px-3 hover:bg-slate-50 transition-colors">
+                          <div className="relative flex items-center border-r border-slate-100 bg-slate-50/50 px-4 transition-colors hover:bg-slate-50 md:px-3">
                             <div className="flex items-center gap-1.5 cursor-pointer">
                                <span className="text-base">{COUNTRY_CODES.find(c => c.code === countryCode)?.flag}</span>
                                <ChevronDown className="h-3 w-3 text-slate-400 group-hover:text-ocean transition-colors" />
@@ -831,7 +853,7 @@ export function BookingWizard() {
                                <Phone className="h-4 w-4" aria-hidden />
                              </div>
                              <input 
-                               className="w-full bg-transparent pl-11 pr-4 py-2 text-sm text-ink placeholder-slate-400 outline-none" 
+                               className="w-full bg-transparent py-2 pl-11 pr-4 text-base font-semibold text-ink placeholder-slate-400 outline-none md:text-sm md:font-normal"
                                type="tel" 
                                placeholder="7000 000000" 
                                required 
@@ -871,7 +893,7 @@ export function BookingWizard() {
                             <Languages className="h-4 w-4" />
                           </div>
                           <select 
-                            className="w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 py-3 text-sm text-ink transition-all focus:border-ocean focus:outline-none focus:ring-4 focus:ring-ocean/10 shadow-sm appearance-none font-bold" 
+                            className="h-14 w-full appearance-none rounded-2xl border border-slate-200 bg-white pl-12 pr-4 text-base font-bold text-ink shadow-sm transition-all focus:border-ocean focus:outline-none focus:ring-4 focus:ring-ocean/10 md:h-auto md:rounded-xl md:py-3 md:pl-11 md:text-sm"
                             value={preferredLanguage}
                             onChange={(e) => setPreferredLanguage(e.target.value)}
                           >
@@ -887,8 +909,8 @@ export function BookingWizard() {
                       </div>
                     </div>
 
-                    <div className="pt-6 border-t border-slate-100">
-                      <h4 className="text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-4">{wizardCopy.visitLabel}</h4>
+                    <div className="border-t border-slate-100 pt-6">
+                      <h4 className="mb-4 text-[11px] font-bold uppercase tracking-widest text-slate-500">{wizardCopy.visitLabel}</h4>
                       <div className="grid gap-3 md:grid-cols-2">
                         <button
                           type="button"
@@ -897,19 +919,19 @@ export function BookingWizard() {
                             setErrors({});
                           }}
                           className={cn(
-                            "flex items-center gap-4 rounded-2xl border p-4 text-left transition-all",
-                            visitType === "clinic" ? "border-ocean bg-ocean/5 shadow-sm ring-1 ring-ocean/20" : "border-slate-200 bg-white hover:border-ocean/40"
+                            "flex min-h-[88px] items-center gap-4 rounded-3xl border p-4 text-left shadow-sm transition-all md:min-h-0 md:rounded-2xl",
+                            visitType === "clinic" ? "border-ocean bg-ocean text-white shadow-lg shadow-blue-500/20 ring-1 ring-ocean/20 md:bg-ocean/5 md:text-ink md:shadow-sm" : "border-blue-100 bg-white hover:border-ocean/40"
                           )}
                         >
                           <span className={cn(
-                            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                            visitType === "clinic" ? "bg-ocean text-white shadow-sm" : "bg-slate-100 text-slate-400"
+                            "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl md:h-10 md:w-10 md:rounded-xl",
+                            visitType === "clinic" ? "bg-white/15 text-white shadow-sm md:bg-ocean md:text-white" : "bg-blue-50 text-ocean"
                           )}>
                             <MapPin className="h-5 w-5" aria-hidden />
                           </span>
                           <div>
-                            <span className={cn("block text-sm font-bold", visitType === "clinic" ? "text-ocean" : "text-ink")}>{locale === 'en' ? 'Clinic Visit' : locale === 'vi' ? 'Khám tại phòng khám' : '門診物理治療'}</span>
-                            <span className="block text-xs font-medium text-slate-500">{locale === 'en' ? 'In-person facilities' : locale === 'vi' ? 'Cơ sở vật chất tại chỗ' : '門診服務設施'}</span>
+                            <span className={cn("block text-[15px] font-black md:text-sm md:font-bold", visitType === "clinic" ? "text-white md:text-ocean" : "text-ink")}>{locale === 'en' ? 'Clinic Visit' : locale === 'vi' ? 'Khám tại phòng khám' : '門診物理治療'}</span>
+                            <span className={cn("block text-xs font-medium", visitType === "clinic" ? "text-white/75 md:text-slate-500" : "text-slate-500")}>{locale === 'en' ? 'In-person facilities' : locale === 'vi' ? 'Cơ sở vật chất tại chỗ' : '門診服務設施'}</span>
                           </div>
                         </button>
                         <button
@@ -919,19 +941,19 @@ export function BookingWizard() {
                             setErrors({});
                           }}
                           className={cn(
-                            "flex items-center gap-4 rounded-2xl border p-4 text-left transition-all",
-                            visitType === "home" ? "border-ocean bg-ocean/5 shadow-sm ring-1 ring-ocean/20" : "border-slate-200 bg-white hover:border-ocean/40"
+                            "flex min-h-[88px] items-center gap-4 rounded-3xl border p-4 text-left shadow-sm transition-all md:min-h-0 md:rounded-2xl",
+                            visitType === "home" ? "border-ocean bg-ocean text-white shadow-lg shadow-blue-500/20 ring-1 ring-ocean/20 md:bg-ocean/5 md:text-ink md:shadow-sm" : "border-blue-100 bg-white hover:border-ocean/40"
                           )}
                         >
                           <span className={cn(
-                            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                            visitType === "home" ? "bg-ocean text-white shadow-sm" : "bg-slate-100 text-slate-400"
+                            "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl md:h-10 md:w-10 md:rounded-xl",
+                            visitType === "home" ? "bg-white/15 text-white shadow-sm md:bg-ocean md:text-white" : "bg-blue-50 text-ocean"
                           )}>
                             <Home className="h-5 w-5" aria-hidden />
                           </span>
                           <div>
-                            <span className={cn("block text-sm font-bold", visitType === "home" ? "text-ocean" : "text-ink")}>{wizardCopy.homeVisit}</span>
-                            <span className="block text-xs font-medium text-slate-500">{wizardCopy.homeVisitDesc}</span>
+                            <span className={cn("block text-[15px] font-black md:text-sm md:font-bold", visitType === "home" ? "text-white md:text-ocean" : "text-ink")}>{wizardCopy.homeVisit}</span>
+                            <span className={cn("block text-xs font-medium", visitType === "home" ? "text-white/75 md:text-slate-500" : "text-slate-500")}>{wizardCopy.homeVisitDesc}</span>
                           </div>
                         </button>
                       </div>
@@ -945,7 +967,7 @@ export function BookingWizard() {
                           exit={{ opacity: 0, height: 0 }}
                           className="overflow-hidden"
                         >
-                          <div className="mt-4 rounded-2xl border border-cyan-100 bg-cyan-50/30 p-5 space-y-5">
+                          <div className="mt-5 space-y-5 rounded-none border-0 bg-transparent p-0 md:mt-4 md:rounded-2xl md:border md:border-cyan-100 md:bg-cyan-50/30 md:p-5">
                             <InputWithIcon 
                               icon={MapPin} 
                               label="Postcode" 
@@ -962,7 +984,7 @@ export function BookingWizard() {
                               <span className="block text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-2">Address details</span>
                               <textarea 
                                 className={cn(
-                                  "w-full min-h-[80px] resize-none rounded-xl border px-4 py-3 text-sm text-ink placeholder-slate-400 transition-all shadow-sm outline-none",
+                                  "min-h-28 w-full resize-none rounded-2xl border px-4 py-4 text-base font-semibold text-ink placeholder-slate-400 shadow-sm outline-none transition-all md:min-h-[80px] md:rounded-xl md:py-3 md:text-sm md:font-normal",
                                   errors.addressDetails 
                                     ? "border-rose-200 bg-rose-50/30 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10" 
                                     : "border-slate-200 bg-white focus:border-ocean focus:ring-4 focus:ring-ocean/10"
@@ -1020,7 +1042,7 @@ export function BookingWizard() {
                     transition={{ duration: 0.2 }}
                     className="space-y-6"
                   >
-                     <div className="rounded-[1.5rem] border border-slate-100 bg-slate-50/50 p-6 space-y-4">
+                     <div className="space-y-4 rounded-3xl border border-blue-100 bg-white p-5 shadow-sm md:rounded-[1.5rem] md:border-slate-100 md:bg-slate-50/50 md:p-6">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                           <div className="flex items-center gap-3">
                              <div className="h-2 w-2 rounded-full bg-ocean animate-pulse" />
@@ -1037,18 +1059,18 @@ export function BookingWizard() {
                              { label: "Visit", value: visitType === "home" ? "Home Visit" : "Clinic Visit", icon: MapPin },
                              { label: "Schedule", value: bookingDate ? new Date(bookingDate).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : "Not set", icon: Calendar }
                            ].map((item, idx) => (
-                             <div key={idx} className="flex items-center justify-between text-sm">
+                             <div key={idx} className="grid gap-1 rounded-2xl bg-slate-50/80 p-3 text-sm md:flex md:items-center md:justify-between md:bg-transparent md:p-0">
                                 <div className="flex items-center gap-3 text-slate-500 font-medium">
                                    <item.icon className="h-4 w-4" />
                                    <span>{item.label}</span>
                                 </div>
-                                <span className="font-bold text-ink">{item.value}</span>
+                                <span className="font-bold text-ink md:text-right">{item.value}</span>
                              </div>
                            ))}
                         </div>
                      </div>
 
-                     <div className="rounded-2xl border border-blue-50 bg-blue-50/30 p-5 flex items-start gap-4">
+                     <div className="flex items-start gap-4 rounded-3xl border border-blue-100 bg-blue-50/60 p-5 md:rounded-2xl md:border-blue-50 md:bg-blue-50/30">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm border border-blue-100 text-ocean">
                           <Info className="h-5 w-5" />
                         </div>
@@ -1067,7 +1089,7 @@ export function BookingWizard() {
                         ["consentContact", wizardCopy.agreeContact],
                         ["acknowledgeEmergencyAdvice", wizardCopy.agreeEmergency]
                       ].map(([name, label]) => (
-                        <label key={name} className="flex gap-4 rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-600 transition hover:border-ocean/20 cursor-pointer shadow-sm">
+                        <label key={name} className="flex min-h-16 cursor-pointer gap-4 rounded-2xl border border-blue-100 bg-white p-4 text-[15px] font-semibold text-slate-600 shadow-sm transition hover:border-ocean/20 md:min-h-0 md:rounded-xl md:border-slate-200 md:text-sm">
                           <div className="pt-0.5">
                             <input name={name} type="checkbox" required className="h-5 w-5 rounded border-slate-300 text-ocean focus:ring-ocean" />
                           </div>
@@ -1090,14 +1112,14 @@ export function BookingWizard() {
               </div>
             )}
 
-            <div className="mt-10 flex flex-col-reverse gap-3 md:flex-row md:items-center md:justify-between pt-6 border-t border-slate-100">
+            <div className="mt-8 hidden flex-col-reverse gap-3 border-t border-slate-100 pt-5 md:mt-10 md:flex md:flex-row md:items-center md:justify-between md:pt-6">
               <button
                 type="button"
                 onClick={() => {
                   setStep((current) => Math.max(0, current - 1));
                   setErrors({});
                 }}
-                className="inline-flex h-12 w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-white border border-slate-200 px-8 text-sm font-bold text-slate-600 shadow-sm transition-all hover:bg-slate-50 hover:text-ink active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+                className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl border border-blue-100 bg-white px-8 text-base font-bold text-slate-600 shadow-sm transition-colors hover:bg-slate-50 hover:text-ink disabled:pointer-events-none disabled:opacity-50 md:h-12 md:w-auto md:rounded-xl md:border-slate-200 md:text-sm md:transition-all md:active:scale-[0.98]"
                 disabled={Boolean(step === 0)}
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -1107,7 +1129,7 @@ export function BookingWizard() {
                 <button
                   type="button"
                   onClick={handleContinue}
-                  className="inline-flex h-12 w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-ocean px-8 text-sm font-black text-white shadow-lg shadow-blue-500/20 transition-all hover:bg-blue-600 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+                  className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-ocean px-8 text-base font-black text-white shadow-lg shadow-blue-500/20 transition-colors hover:bg-blue-600 disabled:pointer-events-none disabled:opacity-50 md:h-12 md:w-auto md:rounded-xl md:text-sm md:transition-all md:hover:scale-[1.02] md:active:scale-[0.98]"
                 >
                   {wizardCopy.continueBtn} <ArrowRight className="h-4 w-4" aria-hidden />
                 </button>
