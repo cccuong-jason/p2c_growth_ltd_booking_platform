@@ -32,6 +32,14 @@ describe("homepage mobile layout contract", () => {
     expect(homePageSource).toContain("Website\", icon: Monitor");
   });
 
+  it("anchors the desktop globe to a stable viewport height during title typing", () => {
+    expect(homePageSource).toContain("Desktop fixed globe stage");
+    expect(homePageSource).toContain("md:h-[95vh]");
+    expect(homePageSource).toContain("md:top-[58%]");
+    expect(homePageSource).not.toContain("md:top-0 md:h-full");
+    expect(homePageSource).not.toContain("md:top-[55%]");
+  });
+
   it("projects globe flag labels from lat/lon so they follow globe rotation", () => {
     expect(globeSource).toContain("type GlobeMarkerLabel");
     expect(globeSource).toContain("markerLabels?: GlobeMarkerLabel[]");
@@ -82,7 +90,7 @@ describe("homepage mobile layout contract", () => {
   });
 
   it("separates the delivery mockup from a compact mobile process grid to avoid overlap", () => {
-    expect(homePageSource).toContain("hidden md:absolute");
+    expect(homePageSource).toContain("hidden md:block md:absolute");
     expect(homePageSource).toContain("grid grid-cols-2 gap-3 md:block md:pt-0");
   });
 

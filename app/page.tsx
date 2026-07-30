@@ -297,8 +297,8 @@ export default function HomePage() {
       {/* --- HERO SECTION WITH GLOBE --- */}
       <section className="relative flex min-h-[100svh] md:min-h-[95vh] flex-col items-center justify-start bg-white px-4 pb-0 pt-6 md:justify-center md:px-0 md:pt-48 md:pb-40 overflow-hidden">
         {/* Desktop fixed globe stage */}
-        <div className="pointer-events-none absolute inset-x-0 top-10 z-0 hidden h-[430px] overflow-visible md:block md:top-0 md:h-full">
-          <div className="absolute left-1/2 top-1/2 w-[390px] max-w-[calc(100vw-18px)] -translate-x-1/2 -translate-y-1/2 opacity-55 md:top-[55%] md:w-[980px] md:max-w-[132vw] md:opacity-70">
+        <div className="pointer-events-none absolute inset-x-0 top-10 z-0 hidden h-[430px] overflow-visible md:block md:top-0 md:h-[95vh]">
+          <div className="absolute left-1/2 top-1/2 w-[390px] max-w-[calc(100vw-18px)] -translate-x-1/2 -translate-y-1/2 opacity-55 md:top-[58%] md:w-[980px] md:max-w-[132vw] md:opacity-70">
             <Globe config={HERO_GLOBE_CONFIG} className="mx-auto" />
           </div>
         </div>
@@ -1001,7 +1001,7 @@ export default function HomePage() {
               <AnimatedBeam path="M286 300 C220 320 190 278 122 242" duration={4.7} reverse />
             </div>
 
-            <div className="hidden md:absolute left-1/2 top-8 z-20 w-[330px] -translate-x-1/2 sm:w-[380px]">
+            <div className="hidden md:block md:absolute left-1/2 top-8 z-20 w-[330px] -translate-x-1/2 sm:w-[380px]">
               <ParallaxStage>
                 {({ ySlow }) => (
                   <MotionDiv style={{ y: ySlow }}>

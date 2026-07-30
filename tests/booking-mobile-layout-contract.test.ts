@@ -12,11 +12,10 @@ describe("booking mobile layout contract", () => {
     expect(bookingPageSource).toContain("overflow-clip");
     expect(bookingPageSource).toContain("pt-2 pb-36");
     expect(bookingPageSource).toContain("rounded-none border-0 bg-transparent p-0 shadow-none md:rounded-[2.5rem]");
-    expect(bookingPageSource).toContain("hidden max-w-3xl text-center md:mb-10 md:block");
+    expect(bookingPageSource).not.toContain("wizardCopy.submitTitle");
+    expect(bookingPageSource).not.toContain("wizardCopy.submitDesc");
     expect(bookingPageSource).not.toContain("Back to Physio Landing");
     expect(bookingPageSource).not.toContain("wizardCopy.requestSystem");
-    expect(bookingPageSource).toContain("text-[1.7rem] font-extrabold");
-    expect(bookingPageSource).toContain("text-sm font-semibold leading-6");
   });
 
   it("keeps mobile progress and form content app-like instead of nested desktop cards", () => {
@@ -57,5 +56,25 @@ describe("booking mobile layout contract", () => {
     expect(bookingWizardSource).toContain("min-h-16 cursor-pointer gap-4 rounded-2xl");
     expect(bookingWizardSource).not.toContain("active:scale-[0.98] disabled:pointer-events-none disabled:opacity-70");
     expect(bookingWizardSource).not.toContain("transition-all hover:bg-blue-600 hover:scale");
+  });
+
+  it("keeps reservation contact compact and opens representative details in a popover", () => {
+    expect(bookingWizardSource).toContain('aria-label="Reservation contact"');
+    expect(bookingWizardSource).toContain("isContactPopoverOpen && !isBookingForSelf");
+    expect(bookingWizardSource).toContain('aria-label="Close reservation contact details"');
+    expect(bookingWizardSource).toContain("setIsContactPopoverOpen(true)");
+    expect(bookingWizardSource).not.toContain(">Reservation Contact</h4>");
+  });
+
+  it("persists conditional summaries and uses popovers for representative and home details", () => {
+    expect(bookingWizardSource).toContain("relationshipPreset");
+    expect(bookingWizardSource).toContain('<option value="other">Other</option>');
+    expect(bookingWizardSource).toContain("representativeSummary");
+    expect(bookingWizardSource).toContain('aria-label="Clear representative details"');
+    expect(bookingWizardSource).toContain("isHomeVisitPopoverOpen && visitType === \"home\"");
+    expect(bookingWizardSource).toContain("homeVisitSummary");
+    expect(bookingWizardSource).toContain('aria-label="Clear home visit address"');
+    expect(bookingWizardSource).toContain("bottom-[calc(100%+0.5rem)] right-0 z-40 w-[min(34rem,calc(100vw-3rem))] rounded-2xl border border-cyan-100");
+    expect(bookingWizardSource).not.toContain('initial={{ opacity: 0, height: 0 }}\n                          animate={{ opacity: 1, height: "auto" }}');
   });
 });

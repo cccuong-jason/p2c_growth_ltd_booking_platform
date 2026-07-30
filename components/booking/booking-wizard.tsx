@@ -334,6 +334,9 @@ export function BookingWizard() {
   const [preferredLanguage, setPreferredLanguage] = useState("en");
   const [countryCode, setCountryCode] = useState("+44");
   const [isBookingForSelf, setIsBookingForSelf] = useState(true);
+  const [isContactPopoverOpen, setIsContactPopoverOpen] = useState(false);
+  const [relationshipPreset, setRelationshipPreset] = useState("");
+  const [isHomeVisitPopoverOpen, setIsHomeVisitPopoverOpen] = useState(false);
   const [patientData, setPatientData] = useState({
     patientName: "",
     customerName: "",
@@ -370,6 +373,8 @@ export function BookingWizard() {
 
   const progress = ((step + 1) / steps.length) * 100;
   const isSuccess = state.ok;
+  const representativeSummary = [patientData.customerName, patientData.relationshipToPatient].filter(Boolean).join(" · ");
+  const homeVisitSummary = [addressData.ukPostcode, addressData.addressDetails].filter(Boolean).join(" · ");
   
   const validateStep = (currentStep: number) => {
     const newErrors: Record<string, string> = {};
@@ -386,6 +391,9 @@ export function BookingWizard() {
       if (!isBookingForSelf) {
         if (!patientData.customerName.trim()) newErrors.customerName = wizardCopy.errors.yourName;
         if (!patientData.relationshipToPatient.trim()) newErrors.relationshipToPatient = wizardCopy.errors.relationship;
+        if (newErrors.customerName || newErrors.relationshipToPatient) {
+          setIsContactPopoverOpen(true);
+        }
       }
 
       if (!patientData.patientEmail.trim()) {
@@ -407,6 +415,9 @@ export function BookingWizard() {
       if (visitType === "home") {
         if (!addressData.ukPostcode.trim()) newErrors.ukPostcode = wizardCopy.errors.postcode;
         if (!addressData.addressDetails.trim()) newErrors.addressDetails = wizardCopy.errors.address;
+        if (newErrors.ukPostcode || newErrors.addressDetails) {
+          setIsHomeVisitPopoverOpen(true);
+        }
       }
     }
 
@@ -734,69 +745,6 @@ export function BookingWizard() {
                     transition={{ duration: 0.2 }}
                     className="space-y-8"
                   >
-                    <div className="rounded-none border-0 bg-transparent p-0 md:rounded-2xl md:border md:border-slate-100 md:bg-slate-50/50 md:p-6">
-                       <h4 className="mb-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Reservation Contact</h4>
-                       <div className="grid gap-3 sm:grid-cols-2 md:flex md:gap-4">
-                          {[
-                            { id: true, label: "Booking for myself" },
-                            { id: false, label: "Booking for someone else" }
-                          ].map((opt) => (
-                            <button
-                              key={String(opt.id)}
-                              type="button"
-                              onClick={() => {
-                                setIsBookingForSelf(opt.id);
-                                setErrors({});
-                              }}
-                              className={cn(
-                                "min-h-14 flex-1 rounded-2xl border px-4 py-3 text-sm font-black transition-all md:min-h-0 md:rounded-xl md:text-xs",
-                                isBookingForSelf === opt.id 
-                                  ? "border-ocean bg-ocean text-white shadow-lg shadow-blue-500/20 ring-4 ring-ocean/5 md:bg-white md:text-ocean md:shadow-sm"
-                                  : "border-blue-100 bg-white text-slate-500 hover:bg-white"
-                              )}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                       </div>
-
-                       <AnimatePresence mode="wait">
-                          {!isBookingForSelf && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: "auto" }}
-                              exit={{ opacity: 0, height: 0 }}
-                              className="overflow-hidden"
-                            >
-                              <div className="mt-5 grid gap-4 border-t border-slate-200/60 pt-5 md:mt-6 md:grid-cols-2 md:pt-6">
-                                <InputWithIcon 
-                                  icon={User} 
-                                  label={wizardCopy.yourNameLabel} 
-                                  placeholder="Contact person" 
-                                  error={errors.customerName}
-                                  value={patientData.customerName} 
-                                  onChange={(e: any) => {
-                                    setPatientData({ ...patientData, customerName: e.target.value });
-                                    if (errors.customerName) setErrors({ ...errors, customerName: "" });
-                                  }} 
-                                />
-                                <InputWithIcon 
-                                  icon={Users} 
-                                  label={wizardCopy.relationshipLabel} 
-                                  placeholder="e.g. Parent, Carer, Case Manager" 
-                                  error={errors.relationshipToPatient}
-                                  value={patientData.relationshipToPatient} 
-                                  onChange={(e: any) => {
-                                    setPatientData({ ...patientData, relationshipToPatient: e.target.value });
-                                    if (errors.relationshipToPatient) setErrors({ ...errors, relationshipToPatient: "" });
-                                  }} 
-                                />
-                              </div>
-                            </motion.div>
-                          )}
-                       </AnimatePresence>
-                    </div>
-
                     <div className="grid gap-5 md:grid-cols-2">
                       <InputWithIcon 
                         icon={User} 
@@ -907,15 +855,136 @@ export function BookingWizard() {
                           </div>
                         </div>
                       </div>
+                      <div className="relative group">
+                        <span className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-slate-500">Reservation Contact</span>
+                        <div className="relative">
+                          <UserCheck className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-ocean" aria-hidden />
+                          <select
+                            aria-label="Reservation contact"
+                            className="h-14 w-full appearance-none truncate rounded-2xl border border-slate-200 bg-white pl-12 pr-11 text-base font-bold text-ink shadow-sm outline-none transition-all focus:border-ocean focus:ring-4 focus:ring-ocean/10 md:h-auto md:rounded-xl md:py-3 md:pl-11 md:text-sm"
+                            value={isBookingForSelf ? "self" : "representative"}
+                            onClick={() => {
+                              if (!isBookingForSelf) setIsContactPopoverOpen(true);
+                            }}
+                            onChange={(event) => {
+                              const bookingForSelf = event.target.value === "self";
+                              setIsBookingForSelf(bookingForSelf);
+                              setIsContactPopoverOpen(!bookingForSelf);
+                              setErrors({});
+                            }}
+                          >
+                            <option value="self">Booking for myself</option>
+                            <option value="representative">{representativeSummary || "Booking for someone else"}</option>
+                          </select>
+                          {representativeSummary && !isBookingForSelf ? (
+                            <button
+                              type="button"
+                              aria-label="Clear representative details"
+                              onClick={() => {
+                                setPatientData((current) => ({ ...current, customerName: "", relationshipToPatient: "" }));
+                                setRelationshipPreset("");
+                                setIsContactPopoverOpen(true);
+                              }}
+                              className="absolute right-1.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center text-slate-400 transition-colors hover:text-ink"
+                            >
+                              <X className="h-4 w-4" aria-hidden />
+                            </button>
+                          ) : (
+                            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                          )}
+                        </div>
+
+                        <AnimatePresence>
+                          {isContactPopoverOpen && !isBookingForSelf && (
+                            <motion.div
+                              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                              transition={{ duration: 0.16 }}
+                              className="absolute right-0 top-[calc(100%+0.5rem)] z-40 w-[min(34rem,calc(100vw-3rem))] rounded-2xl border border-blue-100 bg-white p-5 shadow-2xl shadow-blue-950/10"
+                            >
+                              <div className="mb-4 flex items-center justify-between gap-4">
+                                <div>
+                                  <p className="text-sm font-black text-ink">Representative details</p>
+                                  <p className="mt-1 text-xs font-medium text-slate-500">Who should we contact about this booking?</p>
+                                </div>
+                                <button
+                                  type="button"
+                                  aria-label="Close reservation contact details"
+                                  onClick={() => setIsContactPopoverOpen(false)}
+                                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-ink"
+                                >
+                                  <X className="h-5 w-5" aria-hidden />
+                                </button>
+                              </div>
+                              <div className="grid gap-4 sm:grid-cols-2">
+                                <InputWithIcon
+                                  icon={User}
+                                  label={wizardCopy.yourNameLabel}
+                                  placeholder="Contact person"
+                                  error={errors.customerName}
+                                  value={patientData.customerName}
+                                  onChange={(e: any) => {
+                                    setPatientData({ ...patientData, customerName: e.target.value });
+                                    if (errors.customerName) setErrors({ ...errors, customerName: "" });
+                                  }}
+                                />
+                                <div>
+                                  <label className="block">
+                                    <span className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-slate-500">{wizardCopy.relationshipLabel}</span>
+                                    <div className="relative">
+                                      <Users className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                                      <select
+                                        className={cn("h-14 w-full appearance-none rounded-2xl border bg-white pl-12 pr-10 text-base font-semibold text-ink shadow-sm outline-none md:h-auto md:rounded-xl md:py-3 md:pl-11 md:text-sm md:font-normal", errors.relationshipToPatient ? "border-rose-200" : "border-slate-200 focus:border-ocean focus:ring-4 focus:ring-ocean/10")}
+                                        value={relationshipPreset}
+                                        onChange={(event) => {
+                                          const value = event.target.value;
+                                          setRelationshipPreset(value);
+                                          setPatientData({ ...patientData, relationshipToPatient: value === "other" ? "" : value });
+                                          if (errors.relationshipToPatient) setErrors({ ...errors, relationshipToPatient: "" });
+                                        }}
+                                      >
+                                        <option value="">Select relationship</option>
+                                        <option value="Parent">Parent</option>
+                                        <option value="Carer">Carer</option>
+                                        <option value="Spouse or partner">Spouse or partner</option>
+                                        <option value="Case manager">Case manager</option>
+                                        <option value="Legal representative">Legal representative</option>
+                                        <option value="other">Other</option>
+                                      </select>
+                                      <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                                    </div>
+                                  </label>
+                                  {relationshipPreset === "other" && (
+                                    <InputWithIcon
+                                      icon={Users}
+                                      label="Other relationship"
+                                      placeholder="Enter relationship"
+                                      error={errors.relationshipToPatient}
+                                      value={patientData.relationshipToPatient}
+                                      onChange={(e: any) => {
+                                        setPatientData({ ...patientData, relationshipToPatient: e.target.value });
+                                        if (errors.relationshipToPatient) setErrors({ ...errors, relationshipToPatient: "" });
+                                      }}
+                                    />
+                                  )}
+                                  {errors.relationshipToPatient && relationshipPreset !== "other" && <p className="mt-1.5 text-[10px] font-bold text-rose-500">{errors.relationshipToPatient}</p>}
+                                </div>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
                     </div>
 
-                    <div className="border-t border-slate-100 pt-6">
+                    <div className="relative border-t border-slate-100 pt-6">
                       <h4 className="mb-4 text-[11px] font-bold uppercase tracking-widest text-slate-500">{wizardCopy.visitLabel}</h4>
                       <div className="grid gap-3 md:grid-cols-2">
                         <button
                           type="button"
                           onClick={() => {
                             setVisitType("clinic");
+                            setIsHomeVisitPopoverOpen(false);
                             setErrors({});
                           }}
                           className={cn(
@@ -934,40 +1003,65 @@ export function BookingWizard() {
                             <span className={cn("block text-xs font-medium", visitType === "clinic" ? "text-white/75 md:text-slate-500" : "text-slate-500")}>{locale === 'en' ? 'In-person facilities' : locale === 'vi' ? 'Cơ sở vật chất tại chỗ' : '門診服務設施'}</span>
                           </div>
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setVisitType("home");
-                            setErrors({});
-                          }}
-                          className={cn(
-                            "flex min-h-[88px] items-center gap-4 rounded-3xl border p-4 text-left shadow-sm transition-all md:min-h-0 md:rounded-2xl",
-                            visitType === "home" ? "border-ocean bg-ocean text-white shadow-lg shadow-blue-500/20 ring-1 ring-ocean/20 md:bg-ocean/5 md:text-ink md:shadow-sm" : "border-blue-100 bg-white hover:border-ocean/40"
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setVisitType("home");
+                              setIsHomeVisitPopoverOpen(true);
+                              setErrors({});
+                            }}
+                            className={cn(
+                              "flex min-h-[88px] w-full items-center gap-4 rounded-3xl border p-4 pr-12 text-left shadow-sm transition-all md:min-h-0 md:rounded-2xl",
+                              visitType === "home" ? "border-ocean bg-ocean text-white shadow-lg shadow-blue-500/20 ring-1 ring-ocean/20 md:bg-ocean/5 md:text-ink md:shadow-sm" : "border-blue-100 bg-white hover:border-ocean/40"
+                            )}
+                          >
+                            <span className={cn(
+                              "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl md:h-10 md:w-10 md:rounded-xl",
+                              visitType === "home" ? "bg-white/15 text-white shadow-sm md:bg-ocean md:text-white" : "bg-blue-50 text-ocean"
+                            )}>
+                              <Home className="h-5 w-5" aria-hidden />
+                            </span>
+                            <span className="min-w-0">
+                              <span className={cn("block text-[15px] font-black md:text-sm md:font-bold", visitType === "home" ? "text-white md:text-ocean" : "text-ink")}>{wizardCopy.homeVisit}</span>
+                              <span className={cn("block truncate text-xs font-medium", visitType === "home" ? "text-white/75 md:text-slate-500" : "text-slate-500")}>{homeVisitSummary || wizardCopy.homeVisitDesc}</span>
+                            </span>
+                          </button>
+                          {visitType === "home" && homeVisitSummary && (
+                            <button
+                              type="button"
+                              aria-label="Clear home visit address"
+                              onClick={() => {
+                                setAddressData({ ukPostcode: "", addressDetails: "" });
+                                setIsHomeVisitPopoverOpen(true);
+                              }}
+                              className="absolute right-1.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center text-slate-400 transition-colors hover:text-ink"
+                            >
+                              <X className="h-4 w-4" aria-hidden />
+                            </button>
                           )}
-                        >
-                          <span className={cn(
-                            "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl md:h-10 md:w-10 md:rounded-xl",
-                            visitType === "home" ? "bg-white/15 text-white shadow-sm md:bg-ocean md:text-white" : "bg-blue-50 text-ocean"
-                          )}>
-                            <Home className="h-5 w-5" aria-hidden />
-                          </span>
-                          <div>
-                            <span className={cn("block text-[15px] font-black md:text-sm md:font-bold", visitType === "home" ? "text-white md:text-ocean" : "text-ink")}>{wizardCopy.homeVisit}</span>
-                            <span className={cn("block text-xs font-medium", visitType === "home" ? "text-white/75 md:text-slate-500" : "text-slate-500")}>{wizardCopy.homeVisitDesc}</span>
-                          </div>
-                        </button>
+                        </div>
                       </div>
-                    </div>
 
-                    <AnimatePresence>
-                      {visitType === "home" && (
+                      <AnimatePresence>
+                      {isHomeVisitPopoverOpen && visitType === "home" && (
                         <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="overflow-hidden"
+                          initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                          transition={{ duration: 0.16 }}
+                          className="absolute bottom-[calc(100%+0.5rem)] right-0 z-40 w-[min(34rem,calc(100vw-3rem))] rounded-2xl border border-cyan-100 bg-white p-5 shadow-2xl shadow-blue-950/10"
                         >
-                          <div className="mt-5 space-y-5 rounded-none border-0 bg-transparent p-0 md:mt-4 md:rounded-2xl md:border md:border-cyan-100 md:bg-cyan-50/30 md:p-5">
+                          <div className="mb-4 flex items-center justify-between gap-4">
+                            <div>
+                              <p className="text-sm font-black text-ink">Home visit address</p>
+                              <p className="mt-1 text-xs font-medium text-slate-500">Where should the provider visit?</p>
+                            </div>
+                            <button type="button" aria-label="Close home visit details" onClick={() => setIsHomeVisitPopoverOpen(false)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-ink">
+                              <X className="h-5 w-5" aria-hidden />
+                            </button>
+                          </div>
+                          <div className="space-y-4">
                             <InputWithIcon 
                               icon={MapPin} 
                               label="Postcode" 
@@ -1007,7 +1101,8 @@ export function BookingWizard() {
                           </div>
                         </motion.div>
                       )}
-                    </AnimatePresence>
+                      </AnimatePresence>
+                    </div>
                   </motion.div>
                 )}
 
