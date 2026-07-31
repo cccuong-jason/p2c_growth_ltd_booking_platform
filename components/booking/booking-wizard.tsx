@@ -11,6 +11,7 @@ import {
   BriefcaseBusiness,
   Check,
   Dumbbell,
+  FileText,
   HeartPulse,
   Home,
   Loader2,
@@ -50,7 +51,8 @@ const serviceIcons = {
   post_surgery: HeartPulse,
   sports_gym: Dumbbell,
   occupational: BriefcaseBusiness,
-  medico_legal: Stethoscope
+  medico_legal: Stethoscope,
+  medico_legal_assessment_reports: FileText
 };
 
 const COUNTRY_CODES = [
@@ -845,10 +847,9 @@ export function BookingWizard() {
                             value={preferredLanguage}
                             onChange={(e) => setPreferredLanguage(e.target.value)}
                           >
-                            <option value="en">English</option>
-                            <option value="zh-Hant">Traditional Chinese</option>
-                            <option value="zh-Hans">Simplified Chinese</option>
-                            <option value="vi">Vietnamese</option>
+                            <option value="en">EN</option>
+                            <option value="vi">VI</option>
+                            <option value="zh-HK">HK</option>
                           </select>
                           <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
                              <ChevronDown className="h-4 w-4" />
@@ -999,8 +1000,8 @@ export function BookingWizard() {
                             <MapPin className="h-5 w-5" aria-hidden />
                           </span>
                           <div>
-                            <span className={cn("block text-[15px] font-black md:text-sm md:font-bold", visitType === "clinic" ? "text-white md:text-ocean" : "text-ink")}>{locale === 'en' ? 'Clinic Visit' : locale === 'vi' ? 'Khám tại phòng khám' : '門診物理治療'}</span>
-                            <span className={cn("block text-xs font-medium", visitType === "clinic" ? "text-white/75 md:text-slate-500" : "text-slate-500")}>{locale === 'en' ? 'In-person facilities' : locale === 'vi' ? 'Cơ sở vật chất tại chỗ' : '門診服務設施'}</span>
+                            <span className={cn("block text-[15px] font-black md:text-sm md:font-bold", visitType === "clinic" ? "text-white md:text-ocean" : "text-ink")}>{wizardCopy.onlineAssessment}</span>
+                            <span className={cn("block text-xs font-medium", visitType === "clinic" ? "text-white/75 md:text-slate-500" : "text-slate-500")}>{wizardCopy.onlineAssessmentDesc}</span>
                           </div>
                         </button>
                         <div className="relative">
@@ -1151,7 +1152,7 @@ export function BookingWizard() {
                              { label: "Category", value: serviceCategories.find(c => c.id === service)?.title, icon: Activity },
                              { label: isBookingForSelf ? "Patient" : "Booking For", value: isBookingForSelf ? patientData.patientName : `${patientData.patientName} (${patientData.relationshipToPatient})`, icon: User },
                              { label: "Phone", value: `${countryCode} ${patientData.patientPhone}`, icon: Phone },
-                             { label: "Visit", value: visitType === "home" ? "Home Visit" : "Clinic Visit", icon: MapPin },
+                             { label: "Visit", value: visitType === "home" ? wizardCopy.homeVisit : wizardCopy.onlineAssessment, icon: MapPin },
                              { label: "Schedule", value: bookingDate ? new Date(bookingDate).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : "Not set", icon: Calendar }
                            ].map((item, idx) => (
                              <div key={idx} className="grid gap-1 rounded-2xl bg-slate-50/80 p-3 text-sm md:flex md:items-center md:justify-between md:bg-transparent md:p-0">

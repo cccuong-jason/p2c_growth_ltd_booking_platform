@@ -4,6 +4,7 @@ export const bookingStatuses = [
   "awaiting_provider",
   "quote_sent",
   "appointment_confirmed",
+  "declined",
   "completed",
   "cancelled",
   "no_show"
@@ -30,6 +31,7 @@ export function getStatusLabel(status: BookingStatus): string {
     awaiting_provider: "Awaiting Provider",
     quote_sent: "Quote / Availability Sent",
     appointment_confirmed: "Appointment Confirmed",
+    declined: "Declined",
     completed: "Completed",
     cancelled: "Cancelled",
     no_show: "No Show"
@@ -44,6 +46,7 @@ export function getStatusColor(status: BookingStatus): string {
     awaiting_provider: "bg-purple-50 text-purple-700 border-purple-200",
     quote_sent: "bg-cyan-50 text-cyan-700 border-cyan-200",
     appointment_confirmed: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    declined: "bg-rose-50 text-rose-700 border-rose-200",
     completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
     cancelled: "bg-rose-50 text-rose-700 border-rose-200",
     no_show: "bg-slate-50 text-slate-700 border-slate-200"
@@ -71,4 +74,6 @@ export interface OperationalDataUpdate {
   priority_level?: string;
   provider_reason?: string | null;
   booking_date?: string;
+  declined_at?: string | null;
+  declined_by?: string | null;
 }

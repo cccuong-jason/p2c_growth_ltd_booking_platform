@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { normalizeStatus } from "@/lib/admin";
-import { getBookingById, updateBookingOperationalData } from "@/lib/admin-server";
+import { actionBooking, getBookingById, updateBookingOperationalData } from "@/lib/admin-server";
 import {
   validateAutomationRequestInput,
   validateBookingInput,
@@ -14,7 +14,12 @@ import {
   type EnquiryInput,
   type WebsiteRequestInput
 } from "@/lib/booking";
-import { sendBookingAcceptedNotification, sendBookingNotifications, sendEnquiryNotifications } from "@/lib/email";
+import {
+  sendBookingAcceptedNotification,
+  sendBookingDeclinedNotification,
+  sendBookingNotifications,
+  sendEnquiryNotifications
+} from "@/lib/email";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export type ActionState = {
@@ -254,9 +259,7 @@ export async function acceptBookingAction(formData: FormData): Promise<ActionSta
     return { ok: false, message: bookingResult.error ?? "Unable to load booking." };
   }
 
-  const updateResult = await updateBookingOperationalData(bookingId, {
-    status: "appointment_confirmed"
-  });
+  const updateResult = await actionBooking(bookingId, "appointment_confirmed");
 
   if (!updateResult.success) {
     return { ok: false, message: updateResult.error ?? "Unable to accept booking." };
@@ -286,6 +289,38 @@ export async function acceptBookingAction(formData: FormData): Promise<ActionSta
   }
 
   return { ok: true, message: "Booking accepted and customer confirmation sent." };
+}
+
+export async function declineBookingAction(formData: FormData): Promise<ActionState> {
+  const bookingId = String(formData.get("bookingId") || "");
+  if (!bookingId) return { ok: false, message: "Missing booking id." };
+
+  const bookingResult = await getBookingById(bookingId);
+  if (!bookingResult.success || !bookingResult.data) {
+    return { ok: false, message: bookingResult.error ?? "Unable to load booking." };
+  }
+
+  const updateResult = await actionBooking(bookingId, "declined");
+  if (!updateResult.success) {
+    return { ok: false, message: updateResult.error ?? "Unable to decline booking." };
+  }
+
+  const emailResult = await sendBookingDeclinedNotification({
+    ...bookingResult.data,
+    ...updateResult.data,
+    status: "declined"
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/physio");
+
+  if (emailResult.skipped) {
+    return { ok: true, message: `Booking declined. Notification email was not sent: ${emailResult.reason}.` };
+  }
+  if (emailResult.errors?.length) {
+    return { ok: true, message: "Booking declined. Notification email is queued for retry." };
+  }
+  return { ok: true, message: "Booking declined and customer notification sent." };
 }
 
 export async function updateBookingStatusAction(formData: FormData): Promise<void> {

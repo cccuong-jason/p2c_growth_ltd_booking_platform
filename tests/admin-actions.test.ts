@@ -1,9 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { revalidatePath } from "next/cache";
 
-import { acceptBookingAction, updateBookingStatusAction, updateBookingDetailsAction } from "@/lib/actions";
-import { getBookingById, updateBookingOperationalData } from "@/lib/admin-server";
-import { sendBookingAcceptedNotification } from "@/lib/email";
+import { acceptBookingAction, declineBookingAction, updateBookingStatusAction, updateBookingDetailsAction } from "@/lib/actions";
+import { actionBooking, getBookingById, updateBookingOperationalData } from "@/lib/admin-server";
+import { sendBookingAcceptedNotification, sendBookingDeclinedNotification } from "@/lib/email";
 
 // Mock dependencies
 vi.mock("next/cache", () => ({
@@ -11,12 +11,14 @@ vi.mock("next/cache", () => ({
 }));
 
 vi.mock("@/lib/admin-server", () => ({
+  actionBooking: vi.fn().mockResolvedValue({ success: true, data: { id: "b-1" } }),
   getBookingById: vi.fn().mockResolvedValue({ success: true, data: { id: "b-1", patient_email: "customer@example.com" } }),
   updateBookingOperationalData: vi.fn().mockResolvedValue({ success: true }),
 }));
 
 vi.mock("@/lib/email", () => ({
   sendBookingAcceptedNotification: vi.fn().mockResolvedValue({ skipped: false }),
+  sendBookingDeclinedNotification: vi.fn().mockResolvedValue({ skipped: false }),
 }));
 
 describe("administrative server actions", () => {
@@ -34,13 +36,44 @@ describe("administrative server actions", () => {
 
       expect(result.ok).toBe(true);
       expect(getBookingById).toHaveBeenCalledWith("b-1");
-      expect(updateBookingOperationalData).toHaveBeenCalledWith("b-1", { status: "appointment_confirmed" });
+      expect(actionBooking).toHaveBeenCalledWith("b-1", "appointment_confirmed");
       expect(sendBookingAcceptedNotification).toHaveBeenCalledWith(expect.objectContaining({
         id: "b-1",
         status: "appointment_confirmed"
       }));
       expect(revalidatePath).toHaveBeenCalledWith("/admin");
       expect(revalidatePath).toHaveBeenCalledWith("/admin/physio");
+    });
+  });
+
+  describe("declineBookingAction", () => {
+    it("declines a new request once and sends the localised customer email", async () => {
+      const formData = new FormData();
+      formData.append("bookingId", "b-1");
+
+      const result = await declineBookingAction(formData);
+
+      expect(result.ok).toBe(true);
+      expect(actionBooking).toHaveBeenCalledWith("b-1", "declined");
+      expect(sendBookingDeclinedNotification).toHaveBeenCalledWith(expect.objectContaining({
+        id: "b-1",
+        status: "declined"
+      }));
+      expect(revalidatePath).toHaveBeenCalledWith("/admin/physio");
+    });
+
+    it("does not send an email when another admin already actioned the booking", async () => {
+      vi.mocked(actionBooking).mockResolvedValueOnce({
+        success: false,
+        error: "This booking has already been actioned."
+      });
+      const formData = new FormData();
+      formData.append("bookingId", "b-1");
+
+      const result = await declineBookingAction(formData);
+
+      expect(result.ok).toBe(false);
+      expect(sendBookingDeclinedNotification).not.toHaveBeenCalled();
     });
   });
 

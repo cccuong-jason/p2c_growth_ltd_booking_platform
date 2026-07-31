@@ -1,4 +1,11 @@
-import type { BookingPayload, EnquiryPayload } from "@/lib/booking";
+import {
+  getPreferredLanguageLabel,
+  getServiceCategoryLabel,
+  getVisitTypeLabel,
+  type BookingDisplayLocale,
+  type BookingPayload,
+  type EnquiryPayload
+} from "@/lib/booking";
 import { getGeneralInboxEmail, getGeneralSenderEmail, getPhysioInboxEmail, getPhysioSenderEmail } from "@/lib/env";
 import { type BookingRow } from "@/lib/supabase/schema";
 import {
@@ -9,6 +16,7 @@ import {
 
 const CONTACT_PHONE = "07541428585";
 const CONTACT_WHATSAPP = "07541428585";
+const BOOKING_PATH = "/services/physiotherapy/booking";
 
 type BookingEmailDetails = BookingPayload & {
   id?: string;
@@ -37,6 +45,32 @@ function formatDateTime(value: string): string {
     timeStyle: "short",
     timeZone: "Europe/London"
   });
+}
+
+function getEmailLocale(language: string | null | undefined): BookingDisplayLocale {
+  if (language === "vi") return "vi";
+  if (language === "zh-HK" || language === "zh-Hant" || language === "zh-Hans") return "hk";
+  return "en";
+}
+
+function formatDeclineDateTime(value: string, locale: BookingDisplayLocale) {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return { date: value, time: value };
+  const intlLocale = locale === "vi" ? "vi-VN" : locale === "hk" ? "zh-HK" : "en-GB";
+  return {
+    date: new Intl.DateTimeFormat(intlLocale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Europe/London"
+    }).format(parsed),
+    time: new Intl.DateTimeFormat(intlLocale, {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "Europe/London"
+    }).format(parsed)
+  };
 }
 
 function formatBoolean(value: boolean): string {
@@ -76,10 +110,12 @@ function htmlShell(title: string, intro: string, rows: Array<[string, string | n
 }
 
 function buildBookingCustomerEmail(from: string, booking: BookingEmailDetails): RecoverableEmailMessage {
-  const visitType = booking.isHomeVisit ? "Home visit" : "Clinic visit";
+  const locale = getEmailLocale(booking.preferredLanguage);
+  const visitType = getVisitTypeLabel(booking.isHomeVisit, locale);
+  const serviceName = getServiceCategoryLabel(booking.serviceCategory, locale);
   const rows: Array<[string, string | null | undefined]> = [
     ["Patient", booking.patientName],
-    ["Service", booking.serviceCategory],
+    ["Service", serviceName],
     ["Preferred time", formatDateTime(booking.bookingDate)],
     ["Visit type", visitType],
     ["Postcode", booking.ukPostcode],
@@ -92,7 +128,7 @@ function buildBookingCustomerEmail(from: string, booking: BookingEmailDetails): 
     "Thank you for contacting P2C Growth. We have received your physiotherapy coordination request.",
     "Our team will review your details and contact you by phone, email, or WhatsApp to confirm the next steps.",
     "",
-    `Service: ${booking.serviceCategory}`,
+    `Service: ${serviceName}`,
     `Preferred time: ${formatDateTime(booking.bookingDate)}`,
     `Visit type: ${visitType}`,
     ...line("Postcode", booking.ukPostcode),
@@ -123,7 +159,9 @@ function buildBookingCustomerEmail(from: string, booking: BookingEmailDetails): 
 }
 
 function buildBookingInternalEmail(from: string, booking: BookingEmailDetails): RecoverableEmailMessage {
-  const visitType = booking.isHomeVisit ? "Home visit" : "Clinic visit";
+  const locale = getEmailLocale(booking.preferredLanguage);
+  const visitType = getVisitTypeLabel(booking.isHomeVisit, locale);
+  const serviceName = getServiceCategoryLabel(booking.serviceCategory, locale);
   const customer = booking.customerName
     ? `${booking.customerName}${booking.relationshipToPatient ? ` (${booking.relationshipToPatient})` : ""}`
     : "Self-booking";
@@ -132,8 +170,8 @@ function buildBookingInternalEmail(from: string, booking: BookingEmailDetails): 
     ["Customer", customer],
     ["Phone", booking.patientPhone],
     ["Email", booking.patientEmail],
-    ["Preferred language", booking.preferredLanguage],
-    ["Service", booking.serviceCategory],
+    ["Preferred language", getPreferredLanguageLabel(booking.preferredLanguage)],
+    ["Service", serviceName],
     ["Medico-legal referral", booking.medicalLegalReferralType],
     ["Preferred time", formatDateTime(booking.bookingDate)],
     ["Visit type", visitType],
@@ -151,8 +189,8 @@ function buildBookingInternalEmail(from: string, booking: BookingEmailDetails): 
     `Customer: ${customer}`,
     `Phone: ${booking.patientPhone}`,
     `Email: ${booking.patientEmail}`,
-    `Preferred language: ${booking.preferredLanguage}`,
-    `Service: ${booking.serviceCategory}`,
+    `Preferred language: ${getPreferredLanguageLabel(booking.preferredLanguage)}`,
+    `Service: ${serviceName}`,
     ...line("Medico-legal referral", booking.medicalLegalReferralType),
     `Preferred time: ${formatDateTime(booking.bookingDate)}`,
     `Visit type: ${visitType}`,
@@ -186,15 +224,15 @@ function buildBookingInternalEmail(from: string, booking: BookingEmailDetails): 
 }
 
 function buildAcceptedBookingHtml(booking: BookingEmailDetails): string {
-  const visitType = booking.isHomeVisit ? "Home visit" : "Clinic visit";
+  const visitType = getVisitTypeLabel(booking.isHomeVisit, "en");
   const provider = booking.assignedPartnerName || "P2C Health coordination team";
   const location = booking.isHomeVisit
     ? [booking.addressDetails, booking.ukPostcode].filter(Boolean).join(", ")
-    : "Clinic appointment";
+    : getVisitTypeLabel(false, "en");
   const patient = escapeHtml(booking.patientName);
   const providerHtml = escapeHtml(provider);
   const confirmedTime = escapeHtml(formatDateTime(booking.bookingDate));
-  const service = escapeHtml(booking.serviceCategory.replace(/_/g, " "));
+  const service = escapeHtml(getVisitTypeLabel(booking.isHomeVisit, "en"));
   const locationHtml = escapeHtml(location || "To be confirmed");
 
   return `<!doctype html>
@@ -295,7 +333,7 @@ function buildAcceptedBookingHtml(booking: BookingEmailDetails): string {
 }
 
 function buildBookingAcceptedCustomerEmail(from: string, booking: BookingEmailDetails): RecoverableEmailMessage {
-  const visitType = booking.isHomeVisit ? "Home visit" : "Clinic visit";
+  const visitType = getVisitTypeLabel(booking.isHomeVisit, "en");
   const text = [
     `Hello ${booking.patientName},`,
     "",
@@ -306,7 +344,7 @@ function buildBookingAcceptedCustomerEmail(from: string, booking: BookingEmailDe
     `Visit type: ${visitType}`,
     ...line("Provider", booking.assignedPartnerName),
     ...line("Postcode", booking.ukPostcode),
-    `Service: ${booking.serviceCategory}`,
+    `Service: ${getVisitTypeLabel(booking.isHomeVisit, "en")}`,
     "",
     `Phone: ${CONTACT_PHONE}`,
     `WhatsApp: ${CONTACT_WHATSAPP}`,
@@ -323,6 +361,99 @@ function buildBookingAcceptedCustomerEmail(from: string, booking: BookingEmailDe
     sourceId: booking.id ?? null,
     text,
     html: buildAcceptedBookingHtml(booking)
+  };
+}
+
+const declineCopy = {
+  en: {
+    subject: "Update on Your Booking Request — P2C Growth",
+    heading: "We're unable to accept your booking request",
+    intro: "Thank you for booking with P2C Growth. Unfortunately, we are not available on the requested date and time.",
+    details: "BOOKING DETAILS",
+    name: "Name",
+    service: "Service",
+    date: "Requested date",
+    time: "Requested time",
+    retry: "Please choose another suitable date and time and submit a new booking request.",
+    cta: "MAKE A NEW BOOKING",
+    apology: "We apologise for any inconvenience and look forward to assisting you at another time. If you have any questions, please contact us by phone or WhatsApp on 07541 428585.",
+    signoff: "Kind regards"
+  },
+  vi: {
+    subject: "Cập nhật về yêu cầu đặt lịch của bạn — P2C Growth",
+    heading: "Chúng tôi rất tiếc không thể tiếp nhận yêu cầu đặt lịch của bạn",
+    intro: "Cảm ơn bạn đã đặt lịch với P2C Growth. Rất tiếc, chúng tôi không có lịch trống vào ngày và giờ bạn đã yêu cầu.",
+    details: "THÔNG TIN ĐẶT LỊCH",
+    name: "Họ và tên",
+    service: "Dịch vụ",
+    date: "Ngày yêu cầu",
+    time: "Giờ yêu cầu",
+    retry: "Vui lòng chọn ngày và giờ khác phù hợp và gửi yêu cầu đặt lịch mới.",
+    cta: "ĐẶT LỊCH MỚI",
+    apology: "Chúng tôi xin lỗi vì sự bất tiện này và rất mong được hỗ trợ bạn vào một thời điểm khác. Nếu bạn có bất kỳ thắc mắc nào, vui lòng liên hệ với chúng tôi qua điện thoại hoặc WhatsApp: 07541 428585.",
+    signoff: "Trân trọng"
+  },
+  hk: {
+    subject: "關於您的預約申請 — P2C Growth",
+    heading: "我們未能接受您的預約申請",
+    intro: "感謝您選擇 P2C Growth。很抱歉，您所申請的日期及時間我們未能提供服務。",
+    details: "預約詳情",
+    name: "姓名",
+    service: "服務項目",
+    date: "申請日期",
+    time: "申請時間",
+    retry: "請另選合適的日期及時間，並重新提交預約申請。",
+    cta: "重新預約",
+    apology: "對此造成的不便，我們深表歉意，期待日後為您服務。如有任何疑問，請致電或透過 WhatsApp 與我們聯絡：07541 428585。",
+    signoff: "謹此致意"
+  }
+} as const;
+
+function buildBookingDeclinedCustomerEmail(from: string, booking: BookingEmailDetails): RecoverableEmailMessage {
+  const locale = getEmailLocale(booking.preferredLanguage);
+  const copy = declineCopy[locale];
+  const { date, time } = formatDeclineDateTime(booking.bookingDate, locale);
+  const customerName = booking.customerName || booking.patientName;
+  const serviceName = getVisitTypeLabel(booking.isHomeVisit, locale);
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://p2cgrowths.co.uk").replace(/\/$/, "");
+  const newBookingUrl = `${siteUrl}${BOOKING_PATH}`;
+  const text = [
+    copy.heading,
+    "",
+    copy.intro,
+    "",
+    copy.details,
+    `${copy.name}: ${customerName}`,
+    `${copy.service}: ${serviceName}`,
+    `${copy.date}: ${date}`,
+    `${copy.time}: ${time}`,
+    "",
+    copy.retry,
+    `${copy.cta}: ${newBookingUrl}`,
+    "",
+    copy.apology,
+    "",
+    `${copy.signoff},`,
+    "P2C Growth"
+  ].join("\n");
+  const rows: Array<[string, string]> = [
+    [copy.name, customerName],
+    [copy.service, serviceName],
+    [copy.date, date],
+    [copy.time, time]
+  ];
+  const renderedRows = rows.map(([label, value]) => `<tr><td style="padding:7px 0;font-weight:700;color:#475569;">${escapeHtml(label)}</td><td style="padding:7px 0;color:#0f172a;">${escapeHtml(value)}</td></tr>`).join("");
+  const html = `<!doctype html><html lang="${locale === "hk" ? "zh-HK" : locale}"><head><meta charset="utf-8"></head><body style="margin:0;background:#f8fafc;font-family:Arial,'Noto Sans',sans-serif;color:#0f172a;"><div style="max-width:640px;margin:0 auto;padding:32px 20px;"><div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:28px;"><h1 style="font-size:24px;line-height:1.35;">${escapeHtml(copy.heading)}</h1><p style="line-height:1.65;">${escapeHtml(copy.intro)}</p><h2 style="font-size:14px;margin-top:24px;">${escapeHtml(copy.details)}</h2><table role="presentation" style="width:100%;">${renderedRows}</table><p style="line-height:1.65;">${escapeHtml(copy.retry)}</p><p style="text-align:center;margin:28px 0;"><a href="${escapeHtml(newBookingUrl)}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:14px 22px;border-radius:10px;font-weight:800;">${escapeHtml(copy.cta)}</a></p><p style="font-size:12px;word-break:break-all;">${escapeHtml(newBookingUrl)}</p><p style="line-height:1.65;">${escapeHtml(copy.apology)}</p><p>${escapeHtml(copy.signoff)},<br>P2C Growth</p></div></div></body></html>`;
+
+  return {
+    from,
+    to: booking.patientEmail,
+    subject: copy.subject,
+    notificationType: "booking_customer_declined",
+    sourceType: "booking",
+    sourceId: booking.id ?? null,
+    text,
+    html
   };
 }
 
@@ -439,6 +570,12 @@ export async function sendBookingNotifications(booking: BookingPayload): Promise
 export async function sendBookingAcceptedNotification(booking: BookingRow): Promise<EmailDeliveryResult> {
   return sendRecoverableEmails([
     buildBookingAcceptedCustomerEmail(getPhysioSenderEmail(), bookingRowToEmailDetails(booking))
+  ]);
+}
+
+export async function sendBookingDeclinedNotification(booking: BookingRow): Promise<EmailDeliveryResult> {
+  return sendRecoverableEmails([
+    buildBookingDeclinedCustomerEmail(getPhysioSenderEmail(), bookingRowToEmailDetails(booking))
   ]);
 }
 

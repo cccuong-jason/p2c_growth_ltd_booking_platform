@@ -18,6 +18,8 @@ Phase 1 expects four tables to support the dispatch workflow, internal hierarchy
 - `status` text not null default `pending`
 - `assigned_partner_name` text nullable
 - `internal_notes` text nullable
+- `declined_at` timestamptz nullable
+- `declined_by` uuid nullable (references `auth.users.id`, set null when the user is deleted)
 - `acknowledge_coordinator_only` boolean not null
 - `consent_contact` boolean not null
 - `acknowledge_emergency_advice` boolean not null

@@ -23,6 +23,8 @@ export interface BookingRow {
   missing_information: string | null;
   priority_level: string;
   provider_reason: string | null;
+  declined_at: string | null;
+  declined_by: string | null;
   acknowledge_coordinator_only: boolean;
   consent_contact: boolean;
   acknowledge_emergency_advice: boolean;
@@ -85,7 +87,7 @@ export type Database = {
     Tables: {
       bookings: {
         Row: BookingRow;
-        Insert: Omit<BookingRow, "id" | "created_at" | "updated_at">;
+        Insert: Omit<BookingRow, "id" | "created_at" | "updated_at" | "declined_at" | "declined_by">;
         Update: Partial<Omit<BookingRow, "id" | "created_at">>;
       };
       enquiries: {
