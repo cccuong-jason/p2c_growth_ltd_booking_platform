@@ -1,4 +1,4 @@
-import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { type AdminRole } from "@/lib/supabase/schema";
 import { type BookingStatus, type OperationalDataUpdate } from "@/lib/admin";
 
@@ -27,6 +27,54 @@ export async function updateBookingOperationalData(
   }
 
   return { success: true };
+}
+
+export async function actionBooking(
+  bookingId: string,
+  status: Extract<BookingStatus, "appointment_confirmed" | "declined">
+) {
+  const adminClient = createSupabaseAdminClient();
+  const sessionClient = await createSupabaseServerClient();
+
+  if (!adminClient || !sessionClient) {
+    return {
+      success: true,
+      data: {
+        id: bookingId,
+        status,
+        declined_at: status === "declined" ? new Date().toISOString() : null,
+        declined_by: status === "declined" ? "local-admin" : null
+      }
+    };
+  }
+
+  const { data: userData, error: userError } = await sessionClient.auth.getUser();
+  if (userError || !userData.user) {
+    return { success: false, error: "Admin authentication is required." };
+  }
+
+  const now = new Date().toISOString();
+  const { data, error } = await adminClient
+    .from("bookings")
+    .update({
+      status,
+      updated_at: now,
+      declined_at: status === "declined" ? now : null,
+      declined_by: status === "declined" ? userData.user.id : null
+    })
+    .eq("id", bookingId)
+    .not("status", "in", "(appointment_confirmed,declined)")
+    .select("*")
+    .maybeSingle();
+
+  if (error) {
+    return { success: false, error: error.message };
+  }
+  if (!data) {
+    return { success: false, error: "This booking has already been actioned." };
+  }
+
+  return { success: true, data };
 }
 
 

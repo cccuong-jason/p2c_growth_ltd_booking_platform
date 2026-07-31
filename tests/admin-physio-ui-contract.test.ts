@@ -58,6 +58,23 @@ describe("admin physiotherapy UI contract", () => {
     expect(source).toContain("ArrowUp");
     expect(source).toContain("ArrowDown");
     expect(source).not.toContain('? "Asc" : "Desc"');
+    expect(source).toContain('label={adminCopy.preferredLanguage}');
+    expect(source).toContain('sortKey="language"');
+    expect(source).toContain('label={adminCopy.reservationContact}');
+    expect(source).toContain('sortKey="reservationContact"');
+    expect(source).toContain('getPreferredLanguageLabel(booking.preferred_language)');
+    expect(source).toContain('getReservationContact(booking) || "—"');
+  });
+
+  it("offers mutually exclusive accept and decline actions with confirmation", () => {
+    const source = readProjectFile("components/admin/physio-client.tsx");
+
+    expect(source).toContain("declineBookingAction");
+    expect(source).toContain("Confirm decline");
+    expect(source).toContain("This sends an email to the customer and cannot be reversed.");
+    expect(source).toContain("isBookingActioned(booking)");
+    expect(source).toContain("adminCopy.accept");
+    expect(source).toContain("adminCopy.decline");
   });
 
   it("resets stale table filters when refreshed booking data arrives", () => {

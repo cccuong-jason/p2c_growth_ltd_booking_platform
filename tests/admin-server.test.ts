@@ -1,11 +1,12 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-import { updateBookingOperationalData, getAdminProfile, verifyAdminRole } from "@/lib/admin-server";
-import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { actionBooking, updateBookingOperationalData, getAdminProfile, verifyAdminRole } from "@/lib/admin-server";
+import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 
 // Mock Supabase admin client
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseAdminClient: vi.fn(),
+  createSupabaseServerClient: vi.fn(),
 }));
 
 describe("admin server logic", () => {
@@ -55,6 +56,41 @@ describe("admin server logic", () => {
       if (!result.success) {
         expect(result.error).toBe("DB Error");
       }
+    });
+  });
+
+  describe("actionBooking", () => {
+    it("records the authenticated decliner and conditionally excludes already actioned statuses", async () => {
+      const maybeSingle = vi.fn().mockResolvedValue({
+        data: { id: "booking-1", status: "declined", declined_by: "admin-1" },
+        error: null
+      });
+      const select = vi.fn().mockReturnValue({ maybeSingle });
+      const not = vi.fn().mockReturnValue({ select });
+      const eq = vi.fn().mockReturnValue({ not });
+      const update = vi.fn().mockReturnValue({ eq });
+      vi.mocked(createSupabaseAdminClient).mockReturnValue({
+        from: vi.fn().mockReturnValue({ update })
+      } as any);
+      vi.mocked(createSupabaseServerClient).mockResolvedValue({
+        auth: {
+          getUser: vi.fn().mockResolvedValue({
+            data: { user: { id: "admin-1" } },
+            error: null
+          })
+        }
+      } as any);
+
+      const result = await actionBooking("booking-1", "declined");
+
+      expect(result.success).toBe(true);
+      expect(update).toHaveBeenCalledWith(expect.objectContaining({
+        status: "declined",
+        declined_by: "admin-1",
+        declined_at: expect.any(String)
+      }));
+      expect(eq).toHaveBeenCalledWith("id", "booking-1");
+      expect(not).toHaveBeenCalledWith("status", "in", "(appointment_confirmed,declined)");
     });
   });
 

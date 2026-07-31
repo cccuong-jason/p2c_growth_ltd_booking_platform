@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Resend } from "resend";
 
-import { sendBookingAcceptedNotification, sendBookingNotifications, sendEnquiryNotifications } from "@/lib/email";
+import {
+  sendBookingAcceptedNotification,
+  sendBookingDeclinedNotification,
+  sendBookingNotifications,
+  sendEnquiryNotifications
+} from "@/lib/email";
 
 // Mock the Resend library
 vi.mock("resend", () => {
@@ -85,8 +90,32 @@ describe("email integration", () => {
         to: "medicoexpert@p2cgrowths.co.uk",
         replyTo: "john@doe.com",
         subject: expect.stringContaining("New physiotherapy booking request"),
-        text: expect.stringContaining("Service: neurological")
+        text: expect.stringContaining("Service: Neurological / stroke")
       })
+    );
+  });
+
+  it.each([
+    ["en", "Medico-Legal Assessment & Reports"],
+    ["vi", "Đánh giá và báo cáo y tế pháp lý"],
+    ["zh-HK", "醫療法律評估及報告"]
+  ])("renders the new support area in %s booking emails", async (preferredLanguage, label) => {
+    process.env.RESEND_API_KEY = "re_123";
+    const result = await sendBookingNotifications({
+      ...mockBooking,
+      preferredLanguage,
+      serviceCategory: "medico_legal_assessment_reports"
+    });
+
+    expect(result.skipped).toBe(false);
+    const resendInstance = vi.mocked(Resend).mock.results[0].value;
+    expect(resendInstance.emails.send).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ text: expect.stringContaining(`Service: ${label}`) })
+    );
+    expect(resendInstance.emails.send).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ text: expect.stringContaining(`Service: ${label}`) })
     );
   });
 
@@ -180,5 +209,80 @@ describe("email integration", () => {
         html: expect.stringContaining("P2C Health")
       })
     );
+  });
+
+  it.each([
+    {
+      language: "en",
+      subject: "Update on Your Booking Request — P2C Growth",
+      heading: "We're unable to accept your booking request",
+      cta: "MAKE A NEW BOOKING",
+      localeDate: "10 June 2026"
+    },
+    {
+      language: "vi",
+      subject: "Cập nhật về yêu cầu đặt lịch của bạn — P2C Growth",
+      heading: "Chúng tôi rất tiếc không thể tiếp nhận yêu cầu đặt lịch của bạn",
+      cta: "ĐẶT LỊCH MỚI",
+      localeDate: "10 tháng 6, 2026"
+    },
+    {
+      language: "zh-HK",
+      subject: "關於您的預約申請 — P2C Growth",
+      heading: "我們未能接受您的預約申請",
+      cta: "重新預約",
+      localeDate: "2026年6月10日"
+    }
+  ])("sends a $language decline email with localised details and accessible CTA", async ({
+    language,
+    subject,
+    heading,
+    cta,
+    localeDate
+  }) => {
+    process.env.RESEND_API_KEY = "re_123";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://p2cgrowths.co.uk";
+
+    const result = await sendBookingDeclinedNotification({
+      id: `booking-${language}`,
+      patient_name: "John Doe",
+      customer_name: "Jane Doe",
+      relationship_to_patient: "Parent",
+      patient_phone: "+447700900123",
+      patient_email: "john@doe.com",
+      dob: "1980-01-01",
+      service_category: "elderly",
+      booking_date: "2026-06-10T10:00:00+01:00",
+      preferred_language: language,
+      is_home_visit: false,
+      uk_postcode: null,
+      address_details: null,
+      status: "declined",
+      assigned_partner_name: null,
+      internal_notes: null,
+      missing_information: null,
+      priority_level: "medium",
+      provider_reason: null,
+      declined_at: "2026-06-01T10:00:00.000Z",
+      declined_by: "admin-1",
+      acknowledge_coordinator_only: true,
+      consent_contact: true,
+      acknowledge_emergency_advice: true,
+      consented_at: "2026-06-01T10:00:00.000Z",
+      updated_at: "2026-06-01T10:00:00.000Z",
+      created_at: "2026-06-01T10:00:00.000Z"
+    } as any);
+
+    expect(result.skipped).toBe(false);
+    const resendInstance = vi.mocked(Resend).mock.results[0].value;
+    expect(resendInstance.emails.send).toHaveBeenCalledWith(expect.objectContaining({
+      subject,
+      html: expect.stringContaining(heading.replace("We're ", "")),
+      text: expect.stringContaining(localeDate)
+    }));
+    expect(resendInstance.emails.send).toHaveBeenCalledWith(expect.objectContaining({
+      html: expect.stringContaining(`>${cta}<`),
+      text: expect.stringContaining("https://p2cgrowths.co.uk/services/physiotherapy/booking")
+    }));
   });
 });

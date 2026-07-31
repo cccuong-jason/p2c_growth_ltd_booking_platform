@@ -20,12 +20,15 @@ import {
   Send,
   SlidersHorizontal,
   User,
+  UserX,
   X
 } from "lucide-react";
 import { toast } from "sonner";
 import { getStatusLabel, getStatusColor, bookingStatuses } from "@/lib/admin";
-import { acceptBookingAction, updateBookingDetailsAction } from "@/lib/actions";
+import { acceptBookingAction, declineBookingAction, updateBookingDetailsAction } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
+import { useLocale } from "@/components/providers/locale-provider";
+import { getPreferredLanguageLabel, getServiceCategoryLabel, getVisitTypeLabel } from "@/lib/booking";
 import { type BookingRow } from "@/lib/supabase/schema";
 import { cn } from "@/lib/utils";
 import { ComposeEmailModal } from "@/components/admin/compose-email";
@@ -35,7 +38,7 @@ type AsyncNotice = {
   detail: string;
 };
 
-type SortKey = "id" | "patient" | "service" | "schedule" | "area" | "status" | "created" | "priority";
+type SortKey = "id" | "patient" | "service" | "schedule" | "area" | "status" | "created" | "priority" | "language" | "reservationContact";
 type SortDirection = "asc" | "desc";
 type SortConfig = {
   key: SortKey;
@@ -103,10 +106,28 @@ function getBookingSortValue(booking: BookingRow, key: SortKey) {
       return new Date(booking.created_at).getTime();
     case "priority":
       return booking.priority_level;
+    case "language":
+      return getPreferredLanguageLabel(booking.preferred_language);
+    case "reservationContact":
+      return getReservationContact(booking);
     default:
       return "";
   }
 }
+
+function getReservationContact(booking: BookingRow) {
+  return [booking.customer_name, booking.relationship_to_patient].filter(Boolean).join(" · ");
+}
+
+function isBookingActioned(booking: BookingRow) {
+  return booking.status === "appointment_confirmed" || booking.status === "declined";
+}
+
+const adminCopyByLocale = {
+  en: { preferredLanguage: "Preferred Language", reservationContact: "Reservation Contact", accept: "Accept", decline: "Decline" },
+  vi: { preferredLanguage: "Ngôn ngữ ưu tiên", reservationContact: "Liên hệ đặt lịch", accept: "Chấp nhận", decline: "Từ chối" },
+  hk: { preferredLanguage: "偏好語言", reservationContact: "預約聯絡方式", accept: "接受", decline: "拒絕" }
+} as const;
 
 function isSameOrAfterDate(value: string, dateFilter: string) {
   if (!dateFilter) return true;
@@ -136,6 +157,8 @@ function OptionalText() {
 
 export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[] }) {
   const router = useRouter();
+  const { locale } = useLocale();
+  const adminCopy = adminCopyByLocale[locale];
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [priorityFilter, setPriorityFilter] = useState<string>("all");
@@ -151,6 +174,8 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [asyncNotice, setAsyncNotice] = useState<AsyncNotice | null>(null);
   const [acceptingBookingId, setAcceptingBookingId] = useState<string | null>(null);
+  const [decliningBookingId, setDecliningBookingId] = useState<string | null>(null);
+  const [declineCandidate, setDeclineCandidate] = useState<BookingRow | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [, startTransition] = useTransition();
 
@@ -238,7 +263,7 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
   }
 
   function runAcceptBooking(booking: BookingRow) {
-    if (booking.status === "appointment_confirmed" || acceptingBookingId) return;
+    if (isBookingActioned(booking) || acceptingBookingId || decliningBookingId) return;
 
     setOpenActionMenuId(null);
     setAcceptingBookingId(booking.id);
@@ -280,6 +305,32 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
           });
         })
         .finally(() => setAcceptingBookingId(null));
+    });
+  }
+
+  function runDeclineBooking(booking: BookingRow) {
+    if (isBookingActioned(booking) || acceptingBookingId || decliningBookingId) return;
+    setDeclineCandidate(null);
+    setOpenActionMenuId(null);
+    setDecliningBookingId(booking.id);
+    const toastId = toast.loading("Declining booking and sending notification email...");
+    startTransition(() => {
+      const formData = new FormData();
+      formData.append("bookingId", booking.id);
+      void declineBookingAction(formData)
+        .then((result) => {
+          if (!result.ok) {
+            toast.error(result.message, { id: toastId });
+            return;
+          }
+          toast.success(result.message, { id: toastId });
+          router.refresh();
+          if (selectedBooking?.id === booking.id) {
+            setSelectedBooking({ ...selectedBooking, status: "declined" });
+          }
+        })
+        .catch(() => toast.error("Unable to decline booking.", { id: toastId }))
+        .finally(() => setDecliningBookingId(null));
     });
   }
 
@@ -361,7 +412,7 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
           >
             <option value="all">All Visit Types</option>
             <option value="home">Home visits</option>
-            <option value="clinic">Clinic visits</option>
+            <option value="clinic">{getVisitTypeLabel(false, locale)}</option>
           </select>
           <select
             value={serviceFilter}
@@ -414,6 +465,8 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
               <SortableHeader label="Booking ID" sortKey="id" sortConfig={sortConfig} onSort={updateSort} />
               <SortableHeader label="Customer / Patient" sortKey="patient" sortConfig={sortConfig} onSort={updateSort} />
               <th className="px-6 py-4">Contact</th>
+              <SortableHeader label={adminCopy.preferredLanguage} sortKey="language" sortConfig={sortConfig} onSort={updateSort} />
+              <SortableHeader label={adminCopy.reservationContact} sortKey="reservationContact" sortConfig={sortConfig} onSort={updateSort} />
               <SortableHeader label="Service Type" sortKey="service" sortConfig={sortConfig} onSort={updateSort} />
               <SortableHeader label="Schedule" sortKey="schedule" sortConfig={sortConfig} onSort={updateSort} />
               <SortableHeader label="Area" sortKey="area" sortConfig={sortConfig} onSort={updateSort} />
@@ -451,13 +504,19 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
                     <Phone className="h-3 w-3 text-slate-400" /> {booking.patient_phone}
                   </div>
                 </td>
+                <td className="px-6 py-4 text-xs font-bold text-slate-700">
+                  {getPreferredLanguageLabel(booking.preferred_language) || "—"}
+                </td>
+                <td className="max-w-56 truncate px-6 py-4 text-xs font-medium text-slate-600">
+                  {getReservationContact(booking) || "—"}
+                </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-2">
                     <span className={cn(
                       "h-2 w-2 rounded-full",
                       booking.priority_level === "high" || booking.priority_level === "critical" ? "bg-rose-500" : "bg-blue-400"
                     )} />
-                    <span className="font-bold text-slate-700 text-xs uppercase tracking-tight">{booking.service_category.replace("_", " ")}</span>
+                    <span className="font-bold text-slate-700 text-xs tracking-tight">{getServiceCategoryLabel(booking.service_category, locale)}</span>
                   </div>
                 </td>
                 <td className="px-6 py-4">
@@ -475,7 +534,7 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-2 text-slate-600 font-medium text-xs">
                     <MapPin className="h-3 w-3 text-slate-400" />
-                    {booking.uk_postcode || "Clinic"}
+                    {booking.uk_postcode || getVisitTypeLabel(false, locale)}
                     {booking.is_home_visit && <span className="ml-1 text-[9px] bg-blue-50 text-blue-600 px-1 rounded font-black uppercase">Home</span>}
                   </div>
                 </td>
@@ -538,12 +597,25 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
                         <button
                           type="button"
                           role="menuitem"
-                          disabled={booking.status === "appointment_confirmed" || acceptingBookingId === booking.id}
+                          disabled={isBookingActioned(booking) || acceptingBookingId === booking.id || decliningBookingId === booking.id}
                           onClick={() => runAcceptBooking(booking)}
                           className="flex w-full items-center gap-2 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-white"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          Accept booking
+                          {adminCopy.accept}
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={isBookingActioned(booking) || acceptingBookingId === booking.id || decliningBookingId === booking.id}
+                          onClick={() => {
+                            setDeclineCandidate(booking);
+                            setOpenActionMenuId(null);
+                          }}
+                          className="flex w-full items-center gap-2 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-white"
+                        >
+                          <UserX className="h-3.5 w-3.5" />
+                          {adminCopy.decline}
                         </button>
                       </div>
                     )}
@@ -553,7 +625,7 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
             ))}
             {filteredBookings.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-6 py-12 text-center text-slate-400 font-medium italic">
+                <td colSpan={11} className="px-6 py-12 text-center text-slate-400 font-medium italic">
                   No bookings found matching your filters.
                 </td>
               </tr>
@@ -598,23 +670,37 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
               <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-white pb-32">
                 <input type="hidden" name="bookingId" value={selectedBooking.id} />
 
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3">
+                {!isBookingActioned(selectedBooking) && (
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-emerald-700">Accept booking</p>
-                      <p className="mt-0.5 text-sm font-semibold text-emerald-950">Confirm and notify customer.</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-700">Booking action</p>
+                      <p className="mt-0.5 text-sm font-semibold text-slate-900">Accept or decline this request.</p>
                     </div>
+                    <div className="flex gap-2">
                     <Button
                       type="button"
-                      disabled={selectedBooking.status === "appointment_confirmed" || acceptingBookingId === selectedBooking.id}
+                      disabled={acceptingBookingId === selectedBooking.id || decliningBookingId === selectedBooking.id}
                       onClick={() => runAcceptBooking(selectedBooking)}
                       className="h-12 shrink-0 rounded-xl bg-emerald-600 px-4 font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
                     >
                       <CheckCircle2 className="mr-2 h-4 w-4" />
-                      Accept
+                      {adminCopy.accept}
                     </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={acceptingBookingId === selectedBooking.id || decliningBookingId === selectedBooking.id}
+                      onClick={() => setDeclineCandidate(selectedBooking)}
+                      className="h-12 shrink-0 rounded-xl border-rose-200 px-4 font-bold text-rose-700 hover:bg-rose-50"
+                    >
+                      <UserX className="mr-2 h-4 w-4" />
+                      {adminCopy.decline}
+                    </Button>
+                    </div>
                   </div>
                 </div>
+                )}
 
                 <div className="space-y-3">
                   <label className="flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
@@ -762,14 +848,14 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
                     <DetailItem label="Relationship" value={selectedBooking.relationship_to_patient || "—"} />
                     <DetailItem label="Phone" value={selectedBooking.patient_phone} />
                     <DetailItem label="Email" value={selectedBooking.patient_email} />
-                    <DetailItem label="Preferred Language" value={selectedBooking.preferred_language.toUpperCase()} />
+                    <DetailItem label={adminCopy.preferredLanguage} value={getPreferredLanguageLabel(selectedBooking.preferred_language) || "—"} />
                     <DetailItem label="Submitted" value={formatReadableDateTime(selectedBooking.created_at)} />
                   </div>
 
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-900 bg-slate-100 w-fit px-2 py-1 rounded-md">Original Request Details</h4>
                   <div className="grid grid-cols-2 gap-4 bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
-                    <DetailItem label="Service Category" value={selectedBooking.service_category.replace("_", " ")} />
-                    <DetailItem label="Visit Type" value={selectedBooking.is_home_visit ? "Home visit" : "Clinic appointment"} />
+                    <DetailItem label="Service Category" value={getServiceCategoryLabel(selectedBooking.service_category, locale)} />
+                    <DetailItem label="Visit Type" value={getVisitTypeLabel(selectedBooking.is_home_visit, locale)} />
                     <DetailItem label="Requested Schedule" value={formatReadableDateTime(selectedBooking.booking_date)} />
                     <DetailItem label="Postcode" value={selectedBooking.uk_postcode || "—"} />
                     <DetailItem
@@ -777,7 +863,7 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
                       label="Address / Location"
                       value={selectedBooking.is_home_visit
                         ? `${selectedBooking.address_details || "Address not supplied"}, ${selectedBooking.uk_postcode || "postcode not supplied"}`
-                        : "In-clinic appointment"}
+                        : getVisitTypeLabel(false, locale)}
                     />
                   </div>
 
@@ -820,6 +906,25 @@ export function PhysioClient({ initialBookings }: { initialBookings: BookingRow[
               </Button>
               <Button type="button" onClick={closeDrawer} className="flex-1 rounded-xl bg-slate-900 font-bold text-white hover:bg-slate-800">
                 Discard
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {declineCandidate && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm">
+          <div role="alertdialog" aria-modal="true" className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <h3 className="text-lg font-extrabold text-slate-900">Confirm decline</h3>
+            <p className="mt-2 text-sm font-medium leading-6 text-slate-500">
+              This sends an email to the customer and cannot be reversed.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <Button type="button" variant="outline" onClick={() => setDeclineCandidate(null)} className="flex-1 rounded-xl font-bold">
+                Cancel
+              </Button>
+              <Button type="button" onClick={() => runDeclineBooking(declineCandidate)} className="flex-1 rounded-xl bg-rose-600 font-bold text-white hover:bg-rose-700">
+                {adminCopy.decline}
               </Button>
             </div>
           </div>

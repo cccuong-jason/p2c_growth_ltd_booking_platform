@@ -32,6 +32,11 @@ export const serviceCategories = [
     id: "medico_legal",
     title: "Medical legal referrals",
     description: "Referral coordination for injury, insurance, and legal evidence support."
+  },
+  {
+    id: "medico_legal_assessment_reports",
+    title: "Medico-Legal Assessment & Reports",
+    description: "Independent medico-legal assessment and report coordination."
   }
 ] as const;
 
@@ -50,7 +55,7 @@ export const medicalLegalReferralTypes = [
   }
 ] as const;
 
-export const languages = ["en", "zh-Hant", "zh-Hans", "vi"] as const;
+export const languages = ["en", "vi", "zh-HK", "zh-Hant", "zh-Hans"] as const;
 
 export const websiteRequestTypes = [
   "new_business_website",
@@ -133,6 +138,65 @@ export type AutomationEmailOption = (typeof automationEmailOptions)[number];
 export type AutomationDashboardNeed = (typeof automationDashboardNeeds)[number];
 export type AutomationBookingVolume = (typeof automationBookingVolumes)[number];
 export type AutomationCurrentTool = (typeof automationCurrentTools)[number];
+export type BookingDisplayLocale = "en" | "vi" | "hk";
+
+const serviceCategoryCopy: Record<
+  BookingDisplayLocale,
+  Record<ServiceCategory, { label: string; description: string }>
+> = {
+  en: {
+    elderly: { label: "Elderly mobility", description: "Strength, balance, falls prevention, and confidence at home." },
+    neurological: { label: "Neurological / stroke", description: "Post-stroke and neurological rehabilitation coordination." },
+    post_surgery: { label: "Post-surgery recovery", description: "Rehabilitation support after orthopaedic or general procedures." },
+    sports_gym: { label: "Sports and gym injuries", description: "Assessment requests for strains, overload, and return-to-training plans." },
+    occupational: { label: "Office and occupational pain", description: "Back, neck, posture, desk-related, and repetitive strain concerns." },
+    medico_legal: { label: "Medical legal referrals", description: "Referral coordination for injury, insurance, and legal evidence support." },
+    medico_legal_assessment_reports: { label: "Medico-Legal Assessment & Reports", description: "Independent medico-legal assessment and report coordination." }
+  },
+  vi: {
+    elderly: { label: "Vận động người cao tuổi", description: "Hỗ trợ sức mạnh, thăng bằng, phòng ngừa té ngã và sự tự tin tại nhà." },
+    neurological: { label: "Thần kinh / Đột quỵ", description: "Điều phối phục hồi chức năng sau đột quỵ và bệnh lý thần kinh." },
+    post_surgery: { label: "Phục hồi sau phẫu thuật", description: "Hỗ trợ phục hồi sau phẫu thuật chỉnh hình hoặc phẫu thuật tổng quát." },
+    sports_gym: { label: "Chấn thương thể thao & gym", description: "Yêu cầu đánh giá căng cơ, quá tải và kế hoạch trở lại tập luyện." },
+    occupational: { label: "Đau mỏi văn phòng & nghề nghiệp", description: "Các vấn đề về lưng, cổ, tư thế và chấn thương lặp lại." },
+    medico_legal: { label: "Giới thiệu giám định y khoa pháp lý", description: "Điều phối giới thiệu cho chấn thương, bảo hiểm và hỗ trợ bằng chứng pháp lý." },
+    medico_legal_assessment_reports: { label: "Đánh giá và báo cáo y tế pháp lý", description: "Điều phối đánh giá và báo cáo y tế pháp lý độc lập." }
+  },
+  hk: {
+    elderly: { label: "長者活動能力", description: "支援肌力、平衡、防跌及居家活動信心。" },
+    neurological: { label: "神經系統 / 中風復康", description: "協調中風後及神經系統復康服務。" },
+    post_surgery: { label: "手術後復康", description: "支援骨科或一般手術後的復康需要。" },
+    sports_gym: { label: "運動及健身損傷", description: "協調肌肉拉傷、過度使用及重返訓練的評估。" },
+    occupational: { label: "辦公室及職業痛症", description: "支援背部、頸部、姿勢及重複性勞損問題。" },
+    medico_legal: { label: "醫療法律轉介", description: "協調創傷、保險及法律證據支援轉介。" },
+    medico_legal_assessment_reports: { label: "醫療法律評估及報告", description: "協調獨立醫療法律評估及報告。" }
+  }
+};
+
+export function getPreferredLanguageLabel(language: string | null | undefined): string {
+  if (!language) return "";
+  if (language === "zh-HK" || language === "zh-Hant" || language === "zh-Hans") return "HK";
+  if (language === "vi") return "VI";
+  if (language === "en") return "EN";
+  return language;
+}
+
+export function getServiceCategoryLabel(category: ServiceCategory, locale: BookingDisplayLocale): string {
+  return serviceCategoryCopy[locale][category]?.label ?? category.replace(/_/g, " ");
+}
+
+export function getServiceCategoryDescription(category: ServiceCategory, locale: BookingDisplayLocale): string {
+  return serviceCategoryCopy[locale][category]?.description ?? "";
+}
+
+export function getVisitTypeLabel(isHomeVisit: boolean, locale: BookingDisplayLocale): string {
+  if (isHomeVisit) return { en: "Home Visit", vi: "Khám tại nhà", hk: "上門物理治療" }[locale];
+  return {
+    en: "Online Medical Assessment & Diagnosis",
+    vi: "Đánh giá và chẩn đoán y tế trực tuyến",
+    hk: "線上醫療評估及診斷"
+  }[locale];
+}
 
 const serviceCategoryIds = serviceCategories.map((service) => service.id) as [
   ServiceCategory,

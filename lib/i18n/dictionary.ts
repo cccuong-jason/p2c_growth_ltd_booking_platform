@@ -1030,7 +1030,8 @@ export const dictionary = {
           post_surgery: "Post-surgery recovery",
           sports_gym: "Sports and gym injuries",
           occupational: "Office and occupational pain",
-          medico_legal: "Medical legal referrals"
+          medico_legal: "Medical legal referrals",
+          medico_legal_assessment_reports: "Medico-Legal Assessment & Reports"
         },
         referralReason: "Referral reason",
         selectReferralReason: "Select referral reason...",
@@ -1051,8 +1052,8 @@ export const dictionary = {
         visitLabel: "Visit Preference",
         homeVisit: "Home Visit",
         homeVisitDesc: "Available inside specific UK postcodes only",
-        onlineAssessment: "Online Assessment",
-        onlineAssessmentDesc: "Video call consultation for advice and setup",
+        onlineAssessment: "Online Medical Assessment & Diagnosis",
+        onlineAssessmentDesc: "Online appointment with an independent healthcare professional.",
         postcode: "UK Postcode",
         address: "Address Details",
         isSelf: "Is this request for yourself?",
@@ -1387,7 +1388,8 @@ export const dictionary = {
           post_surgery: "Phục hồi sau phẫu thuật",
           sports_gym: "Chấn thương thể thao & gym",
           occupational: "Đau mỏi văn phòng & nghề nghiệp",
-          medico_legal: "Giới thiệu giám định y khoa pháp lý"
+          medico_legal: "Giới thiệu giám định y khoa pháp lý",
+          medico_legal_assessment_reports: "Đánh giá và báo cáo y tế pháp lý"
         },
         referralReason: "Lý do giới thiệu",
         selectReferralReason: "Chọn lý do giới thiệu...",
@@ -1408,8 +1410,8 @@ export const dictionary = {
         visitLabel: "Hình thức hẹn",
         homeVisit: "Khám tại nhà",
         homeVisitDesc: "Chỉ hỗ trợ cho một số mã bưu điện tại UK",
-        onlineAssessment: "Đánh giá Online",
-        onlineAssessmentDesc: "Tư vấn qua video call để nhận lời khuyên và sắp xếp lịch",
+        onlineAssessment: "Đánh giá và chẩn đoán y tế trực tuyến",
+        onlineAssessmentDesc: "Cuộc hẹn trực tuyến với chuyên gia y tế độc lập.",
         postcode: "Mã bưu điện UK",
         address: "Địa chỉ chi tiết",
         isSelf: "Yêu cầu này dành cho chính bạn?",
@@ -1744,7 +1746,8 @@ export const dictionary = {
           post_surgery: "手術後復康",
           sports_gym: "運動及健身損傷",
           occupational: "辦公室及職業痛症",
-          medico_legal: "醫療法律轉介"
+          medico_legal: "醫療法律轉介",
+          medico_legal_assessment_reports: "醫療法律評估及報告"
         },
         referralReason: "轉介原因",
         selectReferralReason: "選擇轉介原因...",
@@ -1765,8 +1768,8 @@ export const dictionary = {
         visitLabel: "預約方式",
         homeVisit: "上門物理治療",
         homeVisitDesc: "僅適用於特定的英國郵政編碼",
-        onlineAssessment: "線上評估",
-        onlineAssessmentDesc: "提供諮詢和安排的視訊通話",
+        onlineAssessment: "線上醫療評估及診斷",
+        onlineAssessmentDesc: "與獨立醫療專業人員的線上預約諮詢。",
         postcode: "英國郵政編碼",
         address: "詳細地址",
         isSelf: "此申請是為您自己提交的嗎？",
