@@ -46,7 +46,7 @@ export function AdminSidebar() {
       )}>
         <div className="flex items-center gap-3 overflow-hidden">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white">
-            <Image src="/logo.png" alt="P2C Growth Logo" width={48} height={48} className="h-12 w-12 object-contain" />
+            <Image src="/logo-symbol.png" alt="P2C Growth Logo" width={48} height={48} className="h-12 w-12 object-contain" />
           </span>
           {!isCollapsed && (
             <div className="whitespace-nowrap transition-opacity duration-300">

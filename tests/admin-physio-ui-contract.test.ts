@@ -41,7 +41,7 @@ describe("admin physiotherapy UI contract", () => {
   it("uses the shared logo asset in the admin sidebar", () => {
     const source = readProjectFile("components/admin/sidebar.tsx");
 
-    expect(source).toContain('src="/logo.png"');
+    expect(source).toContain('src="/logo-symbol.png"');
     expect(source).not.toContain("<Activity");
   });
 
