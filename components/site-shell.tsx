@@ -72,9 +72,8 @@ export function SiteHeader() {
     <>
     <header className="fixed inset-x-0 top-4 z-50 hidden px-4 md:block md:px-6">
       <div className="glass-panel mx-auto flex max-w-7xl items-center justify-between rounded-2xl border border-white/20 px-5 py-3 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl">
-        <Link href="/" className="flex items-center gap-3 rounded-md pr-2 text-lg font-extrabold tracking-tight text-ink relative z-20">
-          <Logo className="h-10 w-10 shrink-0" />
-          P2C Growth
+        <Link href="/" aria-label="P2C Growth home" className="relative z-20 flex items-center rounded-md pr-2">
+          <Logo className="h-16 w-16 shrink-0" />
         </Link>
         
         {/* Mobile Menu Toggle */}
@@ -285,13 +284,12 @@ export function SiteFooter() {
     <footer className="border-t border-blue-400/20 bg-ocean pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-blue-100 md:pb-0">
       <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 text-sm md:grid-cols-[2fr_1fr_1fr]">
         <div className="space-y-6">
-          <Link href="/" className="flex items-center gap-3 font-extrabold text-white tracking-tight text-lg relative z-20">
+          <Link href="/" aria-label="P2C Growth home" className="relative z-20 inline-flex items-center">
             <img 
               src="/footer-logo.png" 
               alt="P2C Growth Logo" 
-              className="h-8 w-8 object-contain rounded-lg"
+              className="h-24 w-24 object-contain"
             />
-            P2C Growth
           </Link>
           <p className="max-w-xs leading-relaxed font-semibold text-blue-50">
             {copy.layout.footerDesc}
