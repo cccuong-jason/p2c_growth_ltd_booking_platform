@@ -135,7 +135,7 @@ export default function HomePage() {
         : locale === "vi" 
         ? "Một quy trình đặt lịch và giới thiệu có hướng dẫn dành cho bệnh nhân, các trường hợp pháp lý, bảo hiểm và theo dõi chuyên gia." 
         : "為患者、法律案例、保險公司和專家跟進提供引導式預約和轉介工作流。",
-      href: "/services/physiotherapy",
+      href: "/services/medicalexpert",
       icon: Activity,
       image: "/assets/homepage/our-services/p2c-health/p2c-health-1.webp",
     },
@@ -420,13 +420,13 @@ export default function HomePage() {
                 </p>
                 <div className="flex items-center gap-3">
                   <Link
-                    href="/services/physiotherapy/booking"
+                    href="/services/medicalexpert/booking"
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-ocean px-6 text-sm font-black text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105 hover:bg-blue-600 active:scale-95"
                   >
                     {locale === "en" ? "Book expert" : locale === "vi" ? "Đặt lịch chuyên gia" : "預約專家"} <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
                   <Link
-                    href="/services/physiotherapy"
+                    href="/services/medicalexpert"
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 text-sm font-black text-slate-600 shadow-sm transition-all hover:bg-slate-50 active:scale-95"
                   >
                     {locale === "en" ? "Learn more" : locale === "vi" ? "Tìm hiểu thêm" : "了解更多"}
@@ -627,7 +627,7 @@ export default function HomePage() {
           <div className="block md:hidden">
             {/* Mobile featured P2C Health */}
             <Link
-              href="/services/physiotherapy/booking"
+              href="/services/medicalexpert/booking"
               className="group mb-4 flex min-h-[388px] flex-col overflow-hidden rounded-[2rem] border border-blue-100 bg-white shadow-xl shadow-blue-900/12 transition active:scale-[0.98]"
             >
               <div className="relative h-[220px] overflow-hidden bg-slate-100">

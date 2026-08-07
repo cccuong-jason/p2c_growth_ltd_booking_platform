@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-const bookingPageSource = fs.readFileSync(path.join(process.cwd(), "app/services/physiotherapy/booking/page.tsx"), "utf8");
+const bookingPageSource = fs.readFileSync(path.join(process.cwd(), "app/services/medicalexpert/booking/page.tsx"), "utf8");
 const bookingWizardSource = fs.readFileSync(path.join(process.cwd(), "components/booking/booking-wizard.tsx"), "utf8");
 const siteShellSource = fs.readFileSync(path.join(process.cwd(), "components/site-shell.tsx"), "utf8");
 const conditionalShellSource = fs.readFileSync(path.join(process.cwd(), "components/providers/conditional-shell.tsx"), "utf8");

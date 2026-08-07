@@ -863,9 +863,9 @@ export const dictionary = {
     physiotherapy: {
       hero: {
         eyebrow: "P2C Health",
-        title: "Physiotherapy Booking Support for the Asian Community in the UK",
+        title: "Medical Expert Booking Support in the UK",
         subtitle: "P2C Growth LTD supports customers in submitting home visit or online physiotherapy booking requests, then connects them with a suitable independent provider if available.",
-        primaryCta: "Submit Physio Request",
+        primaryCta: "Submit Appointment Request",
         secondaryCta: "View Pricing",
         disclaimer: "P2C Growth LTD is not a clinic and does not directly diagnose, treat, or provide clinical medical advice."
       },
@@ -1000,13 +1000,13 @@ export const dictionary = {
       footer: {
         title: "Need help finding a suitable physiotherapist?",
         desc: "Submit your request details. P2C will review your information and coordinate matching with independent physiotherapists or partners if available.",
-        button: "Submit Physio Request",
+        button: "Submit Appointment Request",
         disclaimer: "P2C Growth LTD is not a clinic, medical service provider, or emergency service. We do not diagnose, treat, or provide clinical medical advice."
       },
       bookingWizard: {
         backToLanding: "Back to Physio Landing",
         requestSystem: "REQUEST SYSTEM",
-        submitTitle: "Submit Physio Request",
+        submitTitle: "Submit Appointment Request",
         submitDesc: "Please fill in the form below to book an expert physiotherapy session.",
         steps: {
           service: { label: "SERVICE", desc: "Area of support" },

@@ -65,7 +65,7 @@ export default function ServicesPage() {
         : locale === "vi" 
         ? "Một quy trình đặt lịch và giới thiệu có hướng dẫn dành cho bệnh nhân, các trường hợp pháp lý, bảo hiểm và theo dõi chuyên gia." 
         : "為患者、法律案例、保險公司和專家跟進提供引導式預約和轉介工作流。",
-      href: "/services/physiotherapy",
+      href: "/services/medicalexpert",
       image: "/assets/homepage/our-services/p2c-health/p2c-health-1.webp",
     },
     {
@@ -201,13 +201,13 @@ export default function ServicesPage() {
                     {isP2CHealth ? (
                       <>
                         <Link
-                          href="/services/physiotherapy/booking"
+                          href="/services/medicalexpert/booking"
                           className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white md:bg-ocean px-5 text-xs font-black text-ocean md:text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105 hover:bg-blue-50 md:hover:bg-blue-600 active:scale-95"
                         >
                           {locale === "en" ? "Book expert" : locale === "vi" ? "Đặt lịch chuyên gia" : "預約專家"} <ArrowRight className="h-4 w-4" aria-hidden />
                         </Link>
                         <Link
-                          href="/services/physiotherapy"
+                          href="/services/medicalexpert"
                           className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/20 md:border-slate-200 bg-white/10 md:bg-white px-5 text-xs font-black text-white md:text-slate-600 shadow-sm transition-all hover:bg-white/15 md:hover:bg-slate-50 active:scale-95"
                         >
                           {locale === "en" ? "Learn more" : locale === "vi" ? "Tìm hiểu thêm" : "了解更多"}

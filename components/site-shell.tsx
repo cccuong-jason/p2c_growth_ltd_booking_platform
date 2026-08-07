@@ -35,7 +35,7 @@ export function SiteHeader() {
 
   const localizedServiceItems = [
     {
-      href: "/services/physiotherapy",
+      href: "/services/medicalexpert",
       label: copy.servicesPage.primaryCard.title,
       body: copy.servicesPage.primaryCard.body
     },
@@ -313,7 +313,7 @@ export function SiteFooter() {
             {copy.layout.action}
           </h4>
           <Link
-            href="/services/physiotherapy"
+            href="/services/medicalexpert"
             className="inline-flex items-center gap-2 font-bold text-white hover:gap-3 transition-all underline underline-offset-4 decoration-blue-200/50 hover:decoration-white"
           >
             {copy.layout.footerCta} <ArrowRight className="h-4 w-4" aria-hidden />
