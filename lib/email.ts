@@ -16,7 +16,7 @@ import {
 
 const CONTACT_PHONE = "07541428585";
 const CONTACT_WHATSAPP = "07541428585";
-const BOOKING_PATH = "/services/physiotherapy/booking";
+const BOOKING_PATH = "/services/medicalexpert/booking";
 
 type BookingEmailDetails = BookingPayload & {
   id?: string;
@@ -125,7 +125,7 @@ function buildBookingCustomerEmail(from: string, booking: BookingEmailDetails): 
   const text = [
     `Hello ${booking.patientName},`,
     "",
-    "Thank you for contacting P2C Growth. We have received your physiotherapy coordination request.",
+    "Thank you for contacting P2C Growth. We have received your booking coordination request.",
     "Our team will review your details and contact you by phone, email, or WhatsApp to confirm the next steps.",
     "",
     `Service: ${serviceName}`,
@@ -144,13 +144,13 @@ function buildBookingCustomerEmail(from: string, booking: BookingEmailDetails): 
   return {
     from,
     to: booking.patientEmail,
-    subject: "P2C Growth received your physiotherapy request",
+    subject: "P2C Growth received your booking request",
     notificationType: "booking_customer_confirmation",
     sourceType: "booking",
     sourceId: booking.id ?? null,
     text,
     html: htmlShell(
-      "We received your physiotherapy request",
+      "We received your booking request",
       "Our team will review your details and contact you by phone, email, or WhatsApp to confirm the next steps.",
       rows,
       "P2C Growth is a booking and coordination platform, not a medical clinic. If this is an emergency, call 999 or NHS urgent care."
@@ -183,7 +183,7 @@ function buildBookingInternalEmail(from: string, booking: BookingEmailDetails): 
     ["Consented at", booking.consentedAt]
   ];
   const text = [
-    `New physiotherapy booking request - ${booking.patientName}`,
+    `New booking request - ${booking.patientName}`,
     "",
     `Patient: ${booking.patientName}`,
     `Customer: ${customer}`,
@@ -209,13 +209,13 @@ function buildBookingInternalEmail(from: string, booking: BookingEmailDetails): 
     from,
     to: getPhysioInboxEmail(),
     replyTo: booking.patientEmail,
-    subject: `New physiotherapy booking request - ${booking.patientName}`,
+    subject: `New booking request - ${booking.patientName}`,
     notificationType: "booking_internal_notification",
     sourceType: "booking",
     sourceId: booking.id ?? null,
     text,
     html: htmlShell(
-      `New physiotherapy booking request - ${booking.patientName}`,
+      `New booking request - ${booking.patientName}`,
       "Follow up in the admin dashboard and contact the customer by their preferred available channel.",
       rows,
       "This message was generated after a successful booking submission."
@@ -257,7 +257,7 @@ function buildAcceptedBookingHtml(booking: BookingEmailDetails): string {
         </tr>
         <tr>
           <td style="font-size:25px;line-height:1.3;font-weight:500;padding-bottom:26px;">
-            Your physiotherapy booking has been <span style="color:#16a36a;font-weight:900;">confirmed!</span>
+            Your booking has been <span style="color:#16a36a;font-weight:900;">confirmed!</span>
           </td>
         </tr>
         <tr>
@@ -337,7 +337,7 @@ function buildBookingAcceptedCustomerEmail(from: string, booking: BookingEmailDe
   const text = [
     `Hello ${booking.patientName},`,
     "",
-    "Your physiotherapy booking request has been accepted.",
+    "Your booking request has been accepted.",
     "Our team will contact you if any final coordination detail is needed before the appointment.",
     "",
     `Confirmed time: ${formatDateTime(booking.bookingDate)}`,
@@ -355,7 +355,7 @@ function buildBookingAcceptedCustomerEmail(from: string, booking: BookingEmailDe
   return {
     from,
     to: booking.patientEmail,
-    subject: "Your physiotherapy booking has been accepted",
+    subject: "Your booking has been accepted",
     notificationType: "booking_customer_accepted",
     sourceType: "booking",
     sourceId: booking.id ?? null,

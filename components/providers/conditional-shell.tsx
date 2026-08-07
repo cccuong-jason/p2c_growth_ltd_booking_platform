@@ -6,7 +6,7 @@ import { SiteHeader, SiteFooter } from "@/components/site-shell";
 export function ConditionalShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
-  const isPhysioBooking = pathname === "/services/physiotherapy/booking";
+  const isPhysioBooking = pathname === "/services/medicalexpert/booking";
 
   if (isAdmin) {
     return <>{children}</>;

@@ -175,7 +175,7 @@ const serviceCategoryCopy: Record<
 
 export function getPreferredLanguageLabel(language: string | null | undefined): string {
   if (!language) return "";
-  if (language === "zh-HK" || language === "zh-Hant" || language === "zh-Hans") return "HK";
+  if (language === "zh-HK" || language === "zh-Hant" || language === "zh-Hans") return "粵語";
   if (language === "vi") return "VI";
   if (language === "en") return "EN";
   return language;

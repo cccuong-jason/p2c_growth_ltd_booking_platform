@@ -78,7 +78,7 @@ describe("email integration", () => {
       expect.objectContaining({
         from: "P2C Health <medicoexpert@p2cgrowths.co.uk>",
         to: "john@doe.com",
-        subject: expect.stringContaining("physiotherapy request"),
+        subject: expect.stringContaining("booking request"),
         html: expect.stringContaining("John Doe"),
         text: expect.stringContaining("John Doe")
       })
@@ -89,10 +89,14 @@ describe("email integration", () => {
         from: "P2C Health <medicoexpert@p2cgrowths.co.uk>",
         to: "medicoexpert@p2cgrowths.co.uk",
         replyTo: "john@doe.com",
-        subject: expect.stringContaining("New physiotherapy booking request"),
+        subject: expect.stringContaining("New booking request"),
         text: expect.stringContaining("Service: Neurological / stroke")
       })
     );
+
+    for (const [message] of resendInstance.emails.send.mock.calls) {
+      expect(`${message.subject}\n${message.text}\n${message.html}`).not.toMatch(/physiotherapy/i);
+    }
   });
 
   it.each([
@@ -194,8 +198,8 @@ describe("email integration", () => {
       expect.objectContaining({
         from: "P2C Health <medicoexpert@p2cgrowths.co.uk>",
         to: "john@doe.com",
-        subject: "Your physiotherapy booking has been accepted",
-        text: expect.stringContaining("Your physiotherapy booking request has been accepted"),
+        subject: "Your booking has been accepted",
+        text: expect.stringContaining("Your booking request has been accepted"),
         html: expect.stringContaining("Appointment Details")
       })
     );
@@ -209,6 +213,9 @@ describe("email integration", () => {
         html: expect.stringContaining("P2C Health")
       })
     );
+
+    const [message] = resendInstance.emails.send.mock.calls[0];
+    expect(`${message.subject}\n${message.text}\n${message.html}`).not.toMatch(/physiotherapy/i);
   });
 
   it.each([
@@ -282,7 +289,7 @@ describe("email integration", () => {
     }));
     expect(resendInstance.emails.send).toHaveBeenCalledWith(expect.objectContaining({
       html: expect.stringContaining(`>${cta}<`),
-      text: expect.stringContaining("https://p2cgrowths.co.uk/services/physiotherapy/booking")
+      text: expect.stringContaining("https://p2cgrowths.co.uk/services/medicalexpert/booking")
     }));
   });
 });
